@@ -202,7 +202,7 @@ export class UsersEffects {
         const limits = serviceLimits.find(limit => limit.organizationId === action.payload.organizationId);
         let message: string;
         let title: string;
-        if (limits?.serviceLevel === ServiceLevelType.BASIC) {
+        if (limits?.serviceLevel && limits.serviceLevel !== ServiceLevelType.FREE) {
           message = $localize`:@@user.create.serviceLimits.basic:You are allowed to invite only ${limits.users}:limit: users to your organization. Do you want to upgrade your plan now?`;
           title = $localize`:@@user.create.serviceLimits.business.title:Limits exceeded`;
         } else {

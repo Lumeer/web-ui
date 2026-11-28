@@ -37,6 +37,6 @@ export function convertServiceLimitsDtoToModel(organizationId: string, dto: Serv
     functionsPerCollection: dto.functionsPerCollection,
     maxCreatedRecords: dto.maxCreatedRecords,
     maxViewReadRecords: dto.maxViewReadRecords,
-    automationTimeout: dto.automationTimeout,
+    automationTimeout: dto.automationTimeout ?? dto.automattionTimeout,
   };
 }

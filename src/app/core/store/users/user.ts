@@ -39,6 +39,7 @@ export interface User {
   referrals?: PaymentStats;
   affiliatePartner?: boolean;
   emailVerified?: boolean;
+  admin?: boolean;
   notifications?: NotificationsSettings;
   hints?: UserHints;
   onboarding?: UserOnboarding;

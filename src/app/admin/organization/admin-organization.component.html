@@ -1,0 +1,63 @@
+<top-panel-wrapper>
+  <div class="col-12 col-lg-11 col-xl-10 container-fluid mx-auto content">
+    <ng-container *ngIf="store.detail$ | async as detail">
+      <resource-header
+        [resource]="detail.organization"
+        [resourceType]="organizationType"
+        [permissions]="permissions"
+        (back)="goBack()">
+        <div class="d-flex flex-row flex-nowrap align-items-center me-3"
+             title="Number of users" i18n-title="@@organization.settings.users.count">
+          <i class="far fa-user" aria-hidden="true"></i>&nbsp;<span>{{ detail.info.usersCount }}</span>
+        </div>
+
+        <div class="d-flex flex-row flex-nowrap align-items-center me-3"
+             title="Number of projects" i18n-title="@@organization.settings.projects.count">
+          <i class="far fa-edit" aria-hidden="true"></i>&nbsp;<span>{{ detail.info.projectsCount }}</span>
+        </div>
+
+        <div class="d-flex flex-row flex-nowrap align-items-center me-3"
+             title="Last login of a user of the organization" i18n-title="@@admin.organization.lastActivity">
+          <i class="far fa-clock" aria-hidden="true"></i>&nbsp;
+          <span *ngIf="detail.info.lastLogin">{{ detail.info.lastLogin | date:'medium' }}</span>
+          <span *ngIf="!detail.info.lastLogin" i18n="@@admin.organizations.lastActivity.never">Never</span>
+        </div>
+
+        <div class="d-flex flex-row flex-nowrap align-items-center me-3">
+          <admin-plan-badge [serviceLevel]="detail.info.serviceLevel"></admin-plan-badge>
+        </div>
+      </resource-header>
+
+      <ul class="nav nav-tabs">
+        <li role="presentation" class="nav-item">
+          <a [routerLink]="'licenses'"
+             routerLinkActive="active"
+             class="nav-link"
+             i18n="@@admin.organization.tab.licenses">Licenses</a>
+        </li>
+        <li role="presentation" class="nav-item">
+          <a [routerLink]="'limits'"
+             routerLinkActive="active"
+             class="nav-link"
+             i18n="@@admin.organization.tab.limits">Limits</a>
+        </li>
+        <li role="presentation" class="nav-item">
+          <a [routerLink]="'users'"
+             routerLinkActive="active"
+             class="nav-link"
+             i18n="@@organizations.tab.users">Users</a>
+        </li>
+      </ul>
+      <router-outlet></router-outlet>
+    </ng-container>
+
+    <div *ngIf="store.loading$ | async" class="text-center text-secondary mt-5">
+      <i class="fas fa-spinner fa-spin fa-2x" aria-hidden="true"></i>
+    </div>
+
+    <div *ngIf="store.notFound$ | async" class="alert alert-warning mt-4" role="alert">
+      <span i18n="@@organization.not.exist">Organization does not exist</span>
+      <a class="ms-2" [routerLink]="['/admin']" i18n="@@admin.organization.back">Back to administration</a>
+    </div>
+  </div>
+</top-panel-wrapper>

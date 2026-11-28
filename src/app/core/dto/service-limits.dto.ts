@@ -32,5 +32,7 @@ export interface ServiceLimitsDto {
   functionsPerCollection: number;
   maxCreatedRecords: number;
   maxViewReadRecords: number;
-  automationTimeout: number;
+  automationTimeout?: number;
+  /* the engine sends the timeout under this misspelled key */
+  automattionTimeout?: number;
 }

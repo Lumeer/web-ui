@@ -19,6 +19,7 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 
+import {AdminGuard} from './admin.guard';
 import {CurrentUserGuard} from './current-user.guard';
 import {CollectionsGuard} from './data/collections.guard';
 import {DashboardDataGuard} from './data/dashboard-data.guard';
@@ -42,6 +43,7 @@ import {ViewRedirectGuard} from './view-redirect.guard';
     ViewsGuard,
     ViewRedirectGuard,
     CurrentUserGuard,
+    AdminGuard,
     UsersGuard,
     SelectionListsGuard,
     ViewDefaultConfigsGuard,

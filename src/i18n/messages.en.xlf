@@ -6216,6 +6216,530 @@
       <context-group purpose="location"><context context-type="sourcefile">src/app/collection/settings/download/collection-download.component.html</context><context context-type="linenumber">3</context></context-group></trans-unit><trans-unit id="blockly.language" datatype="html">
         <source>en</source><target state="final">en</target>
 
-      <context-group purpose="location"><context context-type="sourcefile">src/app/core/service/blockly.service.ts</context><context context-type="linenumber">34</context></context-group></trans-unit></body>
+      <context-group purpose="location"><context context-type="sourcefile">src/app/core/service/blockly.service.ts</context><context context-type="linenumber">34</context></context-group></trans-unit><trans-unit id="admin.organization.lastActivity" datatype="html">
+        <source>Last login of a user of the organization</source><target state="final">Last login of a user of the organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/admin-organization.component.html</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.lastActivity.never" datatype="html">
+        <source>Never</source><target state="final">Never</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/admin-organization.component.html</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organization.tab.licenses" datatype="html">
+        <source>Licenses</source><target state="final">Licenses</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/admin-organization.component.html</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organization.tab.limits" datatype="html">
+        <source>Limits</source><target state="final">Limits</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/admin-organization.component.html</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organization.back" datatype="html">
+        <source>Back to administration</source><target state="final">Back to administration</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/admin-organization.component.html</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.add" datatype="html">
+        <source>Add license</source><target state="final">Add license</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.licenses.caption" datatype="html">
+        <source>Licenses and orders of the organization. Only a paid license within its dates changes the limits.</source><target state="final">Licenses and orders of the organization. Only a paid license within its dates changes the limits.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.licenses.title.limits" datatype="html">
+        <source>Changed limits</source><target state="final">Changed limits</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.state.active" datatype="html">
+        <source>Active</source><target state="final">Active</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.state.refunded" datatype="html">
+        <source>Refunded</source><target state="final">Refunded</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.markPaid" datatype="html">
+        <source>Mark as paid</source><target state="final">Mark as paid</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.cancel" datatype="html">
+        <source>Cancel license</source><target state="final">Cancel license</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.edit" datatype="html">
+        <source>Edit license</source><target state="final">Edit license</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.delete" datatype="html">
+        <source>Delete license</source><target state="final">Delete license</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.licenses.empty" datatype="html">
+        <source>The organization has no license, it uses the Free plan.</source><target state="final">The organization has no license, it uses the Free plan.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.saved" datatype="html">
+        <source>License saved</source><target state="final">License saved</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.ts</context>
+          <context context-type="linenumber">86</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.delete.message" datatype="html">
+        <source>Do you want to permanently delete this license? The limits of the organization change immediately.</source><target state="final">Do you want to permanently delete this license? The limits of the organization change immediately.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.delete.title" datatype="html">
+        <source>Delete license?</source><target state="final">Delete license?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.deleted" datatype="html">
+        <source>License deleted</source><target state="final">License deleted</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.save.fail" datatype="html">
+        <source>Could not save the license</source><target state="final">Could not save the license</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/admin-licenses.component.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.ts</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.error.dates" datatype="html">
+        <source>The license must start before it ends.</source><target state="final">The license must start before it ends.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.plan.corporate" datatype="html">
+        <source>Corporate</source><target state="final">Corporate</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-plan-badge.component.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.users" datatype="html">
+        <source>Number of users</source><target state="final">Number of users</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.users.hint" datatype="html">
+        <source>Business allows 99 users at most, Corporate has no such cap.</source><target state="final">Business allows 99 users at most, Corporate has no such cap.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.currency" datatype="html">
+        <source>Currency</source><target state="final">Currency</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.limits" datatype="html">
+        <source>Limits</source><target state="final">Limits</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.limits.hint" datatype="html">
+        <source>Leave a limit empty to use the default of the Business plan shown as the placeholder. Limits which are unlimited by default also accept -1 for unlimited.</source><target state="final">Leave a limit empty to use the default of the Business plan shown as the placeholder. Limits which are unlimited by default also accept -1 for unlimited.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.error.params" datatype="html">
+        <source>Limits must be positive whole numbers. Only limits which are unlimited by default accept -1.</source><target state="final">Limits must be positive whole numbers. Only limits which are unlimited by default accept -1.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.license.limits.default" datatype="html">
+        <source>Default (allowed)</source><target state="final">Default (allowed)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.allowed" datatype="html">
+        <source>Allowed</source><target state="final">Allowed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.notAllowed" datatype="html">
+        <source>Not allowed</source><target state="final">Not allowed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/licenses/modal/admin-license-modal.component.html</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.title" datatype="html">
+        <source>Limits in effect</source><target state="final">Limits in effect</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.free" datatype="html">
+        <source>The organization has no active license, the limits of the Free plan apply.</source><target state="final">The organization has no active license, the limits of the Free plan apply.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.licensed" datatype="html">
+        <source>The limits come from the active license and are valid until <x id="INTERPOLATION" equiv-text="{{ detail.serviceLimits.validUntil | date:&apos;mediumDate&apos; }}"/>.</source><target state="final">The limits come from the active license and are valid until <x id="INTERPOLATION" equiv-text="{{ detail.serviceLimits.validUntil | date:&apos;mediumDate&apos; }}"/>.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.howTo" datatype="html">
+        <source>To change them, add or edit a license in the Licenses tab.</source><target state="final">To change them, add or edit a license in the Licenses tab.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.header.limit" datatype="html">
+        <source>Limit</source><target state="final">Limit</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.header.value" datatype="html">
+        <source>Value</source><target state="final">Value</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.overridden" datatype="html">
+        <source>Set by the license</source><target state="final">Set by the license</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/limits/admin-limits.component.html</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.add.title" datatype="html">
+        <source>Add an existing user</source><target state="final">Add an existing user</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.add.placeholder" datatype="html">
+        <source>Search all users by email or name...</source><target state="final">Search all users by email or name...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.add.hint" datatype="html">
+        <source>Only users who already have a Lumeer account can be added. The user gets the right to read the organization.</source><target state="final">Only users who already have a Lumeer account can be added. The user gets the right to read the organization.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.add.member" datatype="html">
+        <source>Already in the organization</source><target state="final">Already in the organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.html</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.add.button" datatype="html">
+        <source>Add</source><target state="final">Add</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.html</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.add.empty" datatype="html">
+        <source>No user found.</source><target state="final">No user found.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.html</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.added" datatype="html">
+        <source>User <x id="email" equiv-text="user.email"/> was added to the organization</source><target state="final">User <x id="email" equiv-text="user.email"/> was added to the organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.ts</context>
+          <context context-type="linenumber">87</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.remove.message" datatype="html">
+        <source>Do you want to remove <x id="email" equiv-text="user.email"/> from this organization? The user account is kept.</source><target state="final">Do you want to remove <x id="email" equiv-text="user.email"/> from this organization? The user account is kept.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.remove.title" datatype="html">
+        <source>Remove user from organization?</source><target state="final">Remove user from organization?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.removed" datatype="html">
+        <source>User <x id="email" equiv-text="user.email"/> was removed from the organization</source><target state="final">User <x id="email" equiv-text="user.email"/> was removed from the organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.ts</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.users.fail" datatype="html">
+        <source>Could not change users of the organization</source><target state="final">Could not change users of the organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organization/users/admin-users.component.ts</context>
+          <context context-type="linenumber">121</context>
+        </context-group>
+      </trans-unit><trans-unit id="menu.administration" datatype="html">
+        <source>Administration</source><target state="final">Administration</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/top-panel/user-panel/user-menu/user-menu.component.html</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.search.placeholder" datatype="html">
+        <source>Search by name, code or user email...</source><target state="final">Search by name, code or user email...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.search.title" datatype="html">
+        <source>Search for organizations</source><target state="final">Search for organizations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.count" datatype="html">
+        <source>Organizations:</source><target state="final">Organizations:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.caption" datatype="html">
+        <source>Organizations sorted by the most recent login of their users</source><target state="final">Organizations sorted by the most recent login of their users</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.organization" datatype="html">
+        <source>Organization</source><target state="final">Organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.users" datatype="html">
+        <source>Users</source><target state="final">Users</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.projects" datatype="html">
+        <source>Projects</source><target state="final">Projects</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.lastActivity" datatype="html">
+        <source>Last activity</source><target state="final">Last activity</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.plan" datatype="html">
+        <source>Plan</source><target state="final">Plan</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.validUntil" datatype="html">
+        <source>License valid until</source><target state="final">License valid until</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.header.created" datatype="html">
+        <source>Created</source><target state="final">Created</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.empty" datatype="html">
+        <source>No organizations found.</source><target state="final">No organizations found.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.more" datatype="html">
+        <source>Show more</source><target state="final">Show more</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.html</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.organizations.fail" datatype="html">
+        <source>Could not load organizations</source><target state="final">Could not load organizations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/organizations/admin-organizations.component.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.reload.fail" datatype="html">
+        <source>Could not reload the organization</source><target state="final">Could not reload the organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/service/admin-organization.store.ts</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.users" datatype="html">
+        <source>Users</source><target state="final">Users</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.projects" datatype="html">
+        <source>Projects</source><target state="final">Projects</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.files" datatype="html">
+        <source>Tables in a project</source><target state="final">Tables in a project</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.documents" datatype="html">
+        <source>Records in a project</source><target state="final">Records in a project</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.rulesPerCollection" datatype="html">
+        <source>Automations in a table</source><target state="final">Automations in a table</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.functionsPerCollection" datatype="html">
+        <source>Functions in a table</source><target state="final">Functions in a table</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.groups" datatype="html">
+        <source>Teams</source><target state="final">Teams</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.fileSizeMb" datatype="html">
+        <source>Attachment size in automations (MB)</source><target state="final">Attachment size in automations (MB)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.auditDays" datatype="html">
+        <source>Activity history (days)</source><target state="final">Activity history (days)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.maxCreatedRecords" datatype="html">
+        <source>Records created or deleted by one automation run</source><target state="final">Records created or deleted by one automation run</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.maxViewReadRecords" datatype="html">
+        <source>Records read from a view by an automation</source><target state="final">Records read from a view by an automation</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.automationTimeout" datatype="html">
+        <source>Automation timeout (ms)</source><target state="final">Automation timeout (ms)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.limits.unlimited" datatype="html">
+        <source>Unlimited</source><target state="final">Unlimited</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-limit.pipes.ts</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.permission.missing" datatype="html">
+        <source>You do not have permission to access the administration</source><target state="final">You do not have permission to access the administration</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/core/guards/admin.guard.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit><trans-unit id="menu.administration.title" datatype="html">
+        <source>Administration of all organizations</source><target state="final">Administration of all organizations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/top-panel/user-panel/user-menu/user-menu.component.html</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit></body>
   </file>
 </xliff>

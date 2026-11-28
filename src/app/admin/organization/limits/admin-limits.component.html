@@ -1,0 +1,30 @@
+<div class="my-4" *ngIf="store.detail$ | async as detail">
+  <h5 i18n="@@admin.limits.title">Limits in effect</h5>
+  <p class="text-secondary">
+    <span *ngIf="detail.serviceLimits.serviceLevel === level.FREE || !detail.serviceLimits.serviceLevel"
+          i18n="@@admin.limits.free">The organization has no active license, the limits of the Free plan apply.</span>
+    <span *ngIf="detail.serviceLimits.serviceLevel && detail.serviceLimits.serviceLevel !== level.FREE"
+          i18n="@@admin.limits.licensed">The limits come from the active license and are valid until {{ detail.serviceLimits.validUntil | date:'mediumDate' }}.</span>
+    <span class="ms-1" i18n="@@admin.limits.howTo">To change them, add or edit a license in the Licenses tab.</span>
+  </p>
+  <div class="table-responsive">
+    <table class="table table-striped table-borderless limits">
+      <thead>
+        <tr>
+          <th i18n="@@admin.limits.header.limit">Limit</th>
+          <th class="text-end" i18n="@@admin.limits.header.value">Value</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows$ | async; trackBy: trackByParam">
+          <td class="align-middle">{{ row.param | adminLimitName }}</td>
+          <td class="align-middle text-end fw-bold">{{ row.value | adminLimitValue:row.param }}</td>
+          <td class="align-middle">
+            <span *ngIf="row.overridden" class="badge badge-lg badge-outline-info" i18n="@@admin.limits.overridden">Set by the license</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

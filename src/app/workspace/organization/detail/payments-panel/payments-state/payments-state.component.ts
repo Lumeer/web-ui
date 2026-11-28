@@ -42,7 +42,9 @@ export class PaymentsStateComponent implements OnChanges {
   public ngOnChanges(changes: SimpleChanges) {
     if (changes.serviceLimits) {
       this.isFree = this.serviceLimits?.serviceLevel === ServiceLevelType.FREE;
-      this.isBasic = this.serviceLimits?.serviceLevel === ServiceLevelType.BASIC;
+      this.isBasic =
+        this.serviceLimits?.serviceLevel === ServiceLevelType.BASIC ||
+        this.serviceLimits?.serviceLevel === ServiceLevelType.CORPORATE;
     }
   }
 }
