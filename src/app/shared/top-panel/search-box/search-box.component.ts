@@ -71,6 +71,7 @@ const ALLOW_AUTOMATIC_SUBMISSION = true;
   selector: 'search-box',
   templateUrl: './search-box.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class SearchBoxComponent implements OnInit, OnDestroy {
   public currentView$ = new BehaviorSubject<View>(null);
@@ -106,6 +107,7 @@ export class SearchBoxComponent implements OnInit, OnDestroy {
   public ngOnInit() {
     this.initForm();
     this.subscribeViewData();
+    this.subscribeToQueryData();
     this.subscribeToQuery();
     this.subscribeToNavigation();
     this.users$ = this.store$.pipe(select(selectAllUsers));
@@ -156,6 +158,10 @@ export class SearchBoxComponent implements OnInit, OnDestroy {
       return event.routerEvent instanceof NavigationEnd;
     }
     return false;
+  }
+
+  private subscribeToQueryData() {
+    this.subscriptions.add(this.subscribeData$().subscribe(data => (this.queryData = data)));
   }
 
   private subscribeToNavigation() {
