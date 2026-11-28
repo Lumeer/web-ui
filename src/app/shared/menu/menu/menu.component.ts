@@ -44,6 +44,14 @@ export class MenuComponent {
   @ViewChild('childMenu', {static: true})
   public childMenu: MatMenu;
 
+  public trackByGroup(index: number): number {
+    return index;
+  }
+
+  public trackByItem(index: number, item: MenuItem): any {
+    return typeof item.id === 'object' ? JSON.stringify(item.id) : item.id;
+  }
+
   public onSelect(item: MenuItem, event: MouseEvent) {
     if (item.selectDisabled) {
       preventEvent(event);

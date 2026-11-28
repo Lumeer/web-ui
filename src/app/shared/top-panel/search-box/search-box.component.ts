@@ -107,6 +107,7 @@ export class SearchBoxComponent implements OnInit, OnDestroy {
   public ngOnInit() {
     this.initForm();
     this.subscribeViewData();
+    this.subscribeToQueryData();
     this.subscribeToQuery();
     this.subscribeToNavigation();
     this.users$ = this.store$.pipe(select(selectAllUsers));
@@ -157,6 +158,10 @@ export class SearchBoxComponent implements OnInit, OnDestroy {
       return event.routerEvent instanceof NavigationEnd;
     }
     return false;
+  }
+
+  private subscribeToQueryData() {
+    this.subscriptions.add(this.subscribeData$().subscribe(data => (this.queryData = data)));
   }
 
   private subscribeToNavigation() {

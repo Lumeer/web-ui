@@ -1,8 +1,8 @@
 <mat-menu #childMenu="matMenu">
   <ng-template matMenuContent>
-    <ng-container *ngFor="let group of menuItems | groupMenuItems; let last = last">
+    <ng-container *ngFor="let group of menuItems | groupMenuItems; let last = last; trackBy: trackByGroup">
 
-      <ng-container *ngFor="let child of group.items">
+      <ng-container *ngFor="let child of group.items; trackBy: trackByItem">
 
         <ng-container *ngIf="child.children?.length > 0">
           <ng-container *ngIf="{selected: selectedItem?.id | areObjectsEqual:child.id} as data">
