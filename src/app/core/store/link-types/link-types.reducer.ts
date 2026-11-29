@@ -31,6 +31,7 @@ export function linkTypesReducer(
     case LinkTypesActionType.CREATE_SUCCESS:
     case LinkTypesActionType.UPDATE_SUCCESS:
     case LinkTypesActionType.UPSERT_RULE_SUCCESS:
+    case LinkTypesActionType.DELETE_RULE_SUCCESS:
       return addOrUpdateLinkType(state, action.payload.linkType);
     case LinkTypesActionType.UPDATE_INTERNAL:
       return updateLinkType(state, action.payload.linkType);

@@ -29,6 +29,8 @@ import {catchError, filter, map, mergeMap, take, tap, withLatestFrom} from 'rxjs
 import {ConfigurationService} from '../../../configuration/configuration.service';
 import {CollectionService} from '../../data-service';
 import {CollectionDto, PermissionDto} from '../../dto';
+import {CreatedRuleDto} from '../../dto/rule.dto';
+import {Rule} from '../../model/rule';
 import {ImportService} from '../../rest';
 import {Ga4Service} from '../../service/ga4.service';
 import {LimitsService} from '../../service/limits.service';
@@ -230,14 +232,51 @@ export class CollectionsEffects {
         const oldCollection = collections[collectionId];
 
         const ruleDto = convertRuleToDto(rule);
-        return this.collectionService.upsertRule(collectionId, rule.id, ruleDto, action.payload.workspace).pipe(
-          map((dto: CollectionDto) => convertCollectionDtoToModel(dto, oldCollection?.correlationId)),
-          mergeMap(collection => [
-            new CollectionsAction.UpsertRuleSuccess({collection}),
-            ...createCallbackActions(onSuccess),
+        // the engine gives a new rule its id
+        const saved$: Observable<CreatedRuleDto<CollectionDto>> = rule.id
+          ? this.collectionService
+              .updateRule(collectionId, rule.id, ruleDto, action.payload.workspace)
+              .pipe(map(resource => ({ruleId: rule.id, resource})))
+          : this.collectionService.createRule(collectionId, ruleDto, action.payload.workspace);
+        return saved$.pipe(
+          mergeMap(({ruleId, resource}) => [
+            new CollectionsAction.UpsertRuleSuccess({
+              collection: convertCollectionDtoToModel(resource, oldCollection?.correlationId),
+            }),
+            ...createCallbackActions(onSuccess, <Rule>{...rule, id: ruleId}),
           ]),
           catchError(error => of(new CollectionsAction.UpsertRuleFailure({error}), ...createCallbackActions(onFailure)))
         );
+      })
+    )
+  );
+
+  public deleteRule$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<CollectionsAction.DeleteRule>(CollectionsActionType.DELETE_RULE),
+      withLatestFrom(this.store$.pipe(select(selectCollectionsDictionary))),
+      mergeMap(([action, collections]) => {
+        const {collectionId, ruleId, workspace} = action.payload;
+        return this.collectionService.deleteRule(collectionId, ruleId, workspace).pipe(
+          map(
+            dto =>
+              new CollectionsAction.DeleteRuleSuccess({
+                collection: convertCollectionDtoToModel(dto, collections[collectionId]?.correlationId),
+              })
+          ),
+          catchError(error => of(new CollectionsAction.DeleteRuleFailure({error})))
+        );
+      })
+    )
+  );
+
+  public deleteRuleFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<CollectionsAction.DeleteRuleFailure>(CollectionsActionType.DELETE_RULE_FAILURE),
+      tap(action => console.error(action.payload.error)),
+      map(() => {
+        const message = $localize`:@@resource.rule.delete.fail:Could not delete automation`;
+        return new NotificationsAction.Error({message});
       })
     )
   );

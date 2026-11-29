@@ -1430,6 +1430,17 @@
           <context context-type="linenumber">167</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="resource.rule.delete.fail" datatype="html">
+        <source>Could not delete automation</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/core/store/collections/collections.effects.ts</context>
+          <context context-type="linenumber">278</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/core/store/link-types/link-types.effects.ts</context>
+          <context context-type="linenumber">195</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="collection.update.purpose.fail" datatype="html">
         <source>Could not update table purpose</source>
         <context-group purpose="location">

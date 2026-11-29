@@ -33,7 +33,6 @@ import {OrganizationsAction} from '../../../../core/store/organizations/organiza
 import {selectOrganizationByWorkspace} from '../../../../core/store/organizations/organizations.state';
 import {selectServiceLimitsByWorkspace} from '../../../../core/store/organizations/service-limits/service-limits.state';
 import {containsAttributeWithRule} from '../../../../shared/utils/attribute.utils';
-import {generateId} from '../../../../shared/utils/resource.utils';
 
 @Component({
   selector: 'collection-rules',
@@ -74,12 +73,12 @@ export class CollectionRulesComponent implements OnInit {
   }
 
   public onDuplicateRule(rule: Rule) {
-    this.addingRules.push({...rule, name: this.copyOf + ' ' + rule.name, id: generateId()});
+    // the engine gives the copy its id
+    this.addingRules.push({...rule, name: this.copyOf + ' ' + rule.name, id: undefined});
   }
 
   private getEmptyRule(): AutoLinkRule {
     return {
-      id: generateId(),
       name: this.createName(),
       type: RuleType.AutoLink,
       timing: RuleTiming.All,
@@ -111,24 +110,24 @@ export class CollectionRulesComponent implements OnInit {
     this.addingRules.splice(index, 1);
   }
 
-  public onSaveRule(collection: Collection, rule: Rule) {
+  public onSaveRule(collection: Collection, rule: Rule, newRuleIndex?: number) {
     this.store$.dispatch(
       new CollectionsAction.UpsertRule({
         collectionId: collection.id,
         rule,
-        onSuccess: () => {
-          if (rule.type === RuleType.AutoLink || rule.type === RuleType.Cron) {
-            this.store$.dispatch(this.getRunRuleConfirmation(collection.id, rule));
+        onSuccess: savedRule => {
+          if (savedRule.type === RuleType.AutoLink || savedRule.type === RuleType.Cron) {
+            this.store$.dispatch(this.getRunRuleConfirmation(collection.id, savedRule));
           }
         },
       })
     );
 
-    const index = collection.rules.findIndex(r => r.id === rule.id);
-    if (index >= 0) {
+    // a new rule has no id yet, the engine gives it one
+    if (rule.id) {
       this.onCancelRuleEdit(rule);
     } else {
-      this.onCancelNewRule(index);
+      this.onCancelNewRule(newRuleIndex);
     }
   }
 
@@ -164,9 +163,9 @@ export class CollectionRulesComponent implements OnInit {
   }
 
   private showRemoveConfirm(collection: Collection, rule: Rule) {
-    const updateAction = new CollectionsAction.Update({collection});
+    const deleteAction = new CollectionsAction.DeleteRule({collectionId: collection.id, ruleId: rule.id});
     const confirmAction = this.createConfirmAction(
-      updateAction,
+      deleteAction,
       containsAttributeWithRule(collection.attributes, rule)
     );
     this.store$.dispatch(confirmAction);
@@ -185,15 +184,7 @@ export class CollectionRulesComponent implements OnInit {
   }
 
   public deleteRule(collection: Collection, rule: Rule) {
-    const updatedRules = collection.rules.slice();
-    const index = updatedRules.findIndex(r => r.id === rule.id);
-
-    if (index >= 0) {
-      updatedRules.splice(index, 1);
-      const updatedCollection = {...collection, rules: updatedRules};
-
-      this.showRemoveConfirm(updatedCollection, rule);
-    }
+    this.showRemoveConfirm(collection, rule);
   }
 
   public trackByRuleName(index: number, rule: Rule): string {

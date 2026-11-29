@@ -47,6 +47,10 @@ export enum CollectionsActionType {
   UPSERT_RULE_SUCCESS = '[Collections] Upsert Rule :: Success',
   UPSERT_RULE_FAILURE = '[Collections] Upsert Rule :: Failure',
 
+  DELETE_RULE = '[Collections] Delete Rule',
+  DELETE_RULE_SUCCESS = '[Collections] Delete Rule :: Success',
+  DELETE_RULE_FAILURE = '[Collections] Delete Rule :: Failure',
+
   UPDATE_PURPOSE = '[Collections] Update Purpose',
   UPDATE_PURPOSE_SUCCESS = '[Collections] Update Purpose :: Success',
   UPDATE_PURPOSE_FAILURE = '[Collections] Update Purpose :: Failure',
@@ -211,7 +215,7 @@ export namespace CollectionsAction {
       public payload: {
         collectionId: string;
         rule: Rule;
-        onSuccess?: () => void;
+        onSuccess?: (rule: Rule) => void;
         onFailure?: () => void;
         workspace?: Workspace;
       }
@@ -226,6 +230,24 @@ export namespace CollectionsAction {
 
   export class UpsertRuleFailure implements Action {
     public readonly type = CollectionsActionType.UPSERT_RULE_FAILURE;
+
+    public constructor(public payload: {error: any}) {}
+  }
+
+  export class DeleteRule implements Action {
+    public readonly type = CollectionsActionType.DELETE_RULE;
+
+    public constructor(public payload: {collectionId: string; ruleId: string; workspace?: Workspace}) {}
+  }
+
+  export class DeleteRuleSuccess implements Action {
+    public readonly type = CollectionsActionType.DELETE_RULE_SUCCESS;
+
+    public constructor(public payload: {collection: Collection}) {}
+  }
+
+  export class DeleteRuleFailure implements Action {
+    public readonly type = CollectionsActionType.DELETE_RULE_FAILURE;
 
     public constructor(public payload: {error: any}) {}
   }
@@ -453,6 +475,9 @@ export namespace CollectionsAction {
     | UpsertRule
     | UpsertRuleSuccess
     | UpsertRuleFailure
+    | DeleteRule
+    | DeleteRuleSuccess
+    | DeleteRuleFailure
     | UpdatePurpose
     | UpdatePurposeSuccess
     | UpdatePurposeFailure

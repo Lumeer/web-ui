@@ -26,7 +26,7 @@ import {map} from 'rxjs/operators';
 
 import {ConfigurationService} from '../../../configuration/configuration.service';
 import {AttributeDto, LinkTypeDto} from '../../dto';
-import {RuleDto} from '../../dto/rule.dto';
+import {CreatedRuleDto, RuleDto} from '../../dto/rule.dto';
 import {BaseService} from '../../rest/base.service';
 import {AppState} from '../../store/app.state';
 import {Workspace} from '../../store/navigation/workspace';
@@ -53,12 +53,35 @@ export class ApiLinkTypeService extends BaseService implements LinkTypeService {
   }
 
   public updateLinkType(id: string, linkType: LinkTypeDto, workspace?: Workspace): Observable<LinkTypeDto> {
-    return this.httpClient.put<LinkTypeDto>(this.restApiPrefix(id, workspace), linkType, {
+    // rules have their own endpoints
+    return this.httpClient.put<LinkTypeDto>(
+      this.restApiPrefix(id, workspace),
+      {...linkType, rules: undefined},
+      {headers: {...this.workspaceHeaders(workspace)}}
+    );
+  }
+
+  public createRule(
+    linkTypeId: string,
+    ruleDto: RuleDto,
+    workspace?: Workspace
+  ): Observable<CreatedRuleDto<LinkTypeDto>> {
+    return this.httpClient.post<CreatedRuleDto<LinkTypeDto>>(
+      `${this.restApiPrefix(linkTypeId, workspace)}/rule`,
+      ruleDto,
+      {
+        headers: {...this.workspaceHeaders(workspace)},
+      }
+    );
+  }
+
+  public deleteRule(linkTypeId: string, ruleId: string, workspace?: Workspace): Observable<LinkTypeDto> {
+    return this.httpClient.delete<LinkTypeDto>(`${this.restApiPrefix(linkTypeId, workspace)}/rule/${ruleId}`, {
       headers: {...this.workspaceHeaders(workspace)},
     });
   }
 
-  public upsertRule(
+  public updateRule(
     linkTypeId: string,
     ruleId: string,
     ruleDto: RuleDto,

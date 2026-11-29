@@ -30,7 +30,7 @@ import {DEFAULT_USER} from '../../constants';
 import {AttributeDto, CollectionDto} from '../../dto';
 import {CollectionPurposeDto} from '../../dto/collection.dto';
 import {ImportedCollectionDto} from '../../dto/imported-collection.dto';
-import {RuleDto} from '../../dto/rule.dto';
+import {CreatedRuleDto, RuleDto} from '../../dto/rule.dto';
 import {RoleType} from '../../model/role-type';
 import {AppState} from '../../store/app.state';
 import {collectionRoleTypes} from '../../store/collections/collection';
@@ -71,7 +71,35 @@ export class PublicCollectionService extends PublicPermissionService implements 
     );
   }
 
-  public upsertRule(
+  public createRule(
+    collectionId: string,
+    ruleDto: RuleDto,
+    workspace?: Workspace
+  ): Observable<CreatedRuleDto<CollectionDto>> {
+    // a public project is not stored, the rule gets an id here
+    const ruleId = generateId();
+    return this.updateRule(collectionId, ruleId, ruleDto, workspace).pipe(map(resource => ({ruleId, resource})));
+  }
+
+  public deleteRule(collectionId: string, ruleId: string): Observable<CollectionDto> {
+    return this.store$.pipe(
+      select(selectCollectionById(collectionId)),
+      map(collection => {
+        const oldCollection = convertCollectionModelToDto(collection);
+
+        const rules = {...oldCollection.rules};
+        delete rules[ruleId];
+
+        return {...oldCollection, rules, version: (collection.version || 0) + 1};
+      }),
+      take(1),
+      mergeMap(collection =>
+        this.isProjectWritable$().pipe(map(editable => setCollectionPermissions(collection, editable)))
+      )
+    );
+  }
+
+  public updateRule(
     collectionId: string,
     ruleId: string,
     ruleDto: RuleDto,

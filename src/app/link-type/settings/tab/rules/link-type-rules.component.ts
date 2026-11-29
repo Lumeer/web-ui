@@ -33,7 +33,6 @@ import {OrganizationsAction} from '../../../../core/store/organizations/organiza
 import {selectOrganizationByWorkspace} from '../../../../core/store/organizations/organizations.state';
 import {selectServiceLimitsByWorkspace} from '../../../../core/store/organizations/service-limits/service-limits.state';
 import {containsAttributeWithRule} from '../../../../shared/utils/attribute.utils';
-import {generateId} from '../../../../shared/utils/resource.utils';
 
 @Component({
   selector: 'link-type-rules',
@@ -75,7 +74,8 @@ export class LinkTypeRulesComponent implements OnInit {
   }
 
   public onDuplicateRule(rule: Rule) {
-    this.addingRules.push({...rule, name: this.copyOf + ' ' + rule.name, id: generateId()});
+    // the engine gives the copy its id
+    this.addingRules.push({...rule, name: this.copyOf + ' ' + rule.name, id: undefined});
   }
 
   public onCancelNewRule(index: number) {
@@ -102,8 +102,8 @@ export class LinkTypeRulesComponent implements OnInit {
   public onSaveRule(linkType: LinkType, idx: number, rule: Rule) {
     this.store$.dispatch(new LinkTypesAction.UpsertRule({linkTypeId: linkType.id, rule}));
 
-    const index = linkType.rules.findIndex(r => r.id === rule.id);
-    if (index >= 0) {
+    // a new rule has no id yet, the engine gives it one
+    if (rule.id) {
       this.onCancelRuleEdit(rule);
     } else {
       this.onCancelNewRule(idx);
@@ -112,7 +112,6 @@ export class LinkTypeRulesComponent implements OnInit {
 
   private getEmptyRule(): Rule {
     return {
-      id: generateId(),
       name: this.createName(),
       timing: RuleTiming.All,
       type: RuleType.Blockly,
@@ -144,20 +143,12 @@ export class LinkTypeRulesComponent implements OnInit {
   }
 
   public deleteRule(linkType: LinkType, rule: Rule) {
-    const updatedRules = linkType.rules.slice();
-    const index = updatedRules.findIndex(r => r.id === rule.id);
-
-    if (index >= 0) {
-      updatedRules.splice(index, 1);
-      const updatedCollection = {...linkType, rules: updatedRules};
-
-      this.showRemoveConfirm(updatedCollection, rule);
-    }
+    this.showRemoveConfirm(linkType, rule);
   }
 
   private showRemoveConfirm(linkType: LinkType, rule: Rule) {
-    const updateAction = new LinkTypesAction.Update({linkType});
-    const confirmAction = this.createConfirmAction(updateAction, containsAttributeWithRule(linkType.attributes, rule));
+    const deleteAction = new LinkTypesAction.DeleteRule({linkTypeId: linkType.id, ruleId: rule.id});
+    const confirmAction = this.createConfirmAction(deleteAction, containsAttributeWithRule(linkType.attributes, rule));
     this.store$.dispatch(confirmAction);
   }
 
