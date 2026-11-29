@@ -16,78 +16,63 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {RoleType} from '../../core/model/role-type';
-import {Organization} from '../../core/store/organizations/organization';
-import {User} from '../../core/store/users/user';
-import {
-  addUserOrganization,
-  mergeOrganizationPermissions,
-  organizationHasUser,
-  removeUserOrganization,
-  setUserOrganization,
-} from './admin-membership';
+import {MembershipChange, MembershipContext, membershipRefresh} from './admin-membership';
 
 describe('admin membership', () => {
-  const user: User = {id: 'u1', email: 'user@lumeer.io', organizations: ['o1']};
+  const context: MembershipContext = {
+    change: MembershipChange.Add,
+    organizationId: 'o1',
+    userId: 'u1',
+    currentUserId: 'admin',
+    usersLoadedForOrganizationId: 'o1',
+    organizationStored: true,
+  };
+  const nothing = {users: false, currentUser: false, organization: false, dropOrganization: false};
 
-  it('should add the organization to the user', () => {
-    expect(addUserOrganization(user, 'o2').organizations).toEqual(['o1', 'o2']);
-    expect(addUserOrganization({id: 'u2', email: 'new@lumeer.io'}, 'o2').organizations).toEqual(['o2']);
-    expect(user.organizations).toEqual(['o1']);
+  it('should read users and the organization after a member is added or removed', () => {
+    const expected = {...nothing, users: true, organization: true};
+    expect(membershipRefresh(context)).toEqual(expected);
+    expect(membershipRefresh({...context, change: MembershipChange.Remove})).toEqual(expected);
   });
 
-  it('should not add the organization twice', () => {
-    expect(addUserOrganization(user, 'o1')).toBe(user);
-    expect(addUserOrganization(user, null)).toBe(user);
-    expect(addUserOrganization(null, 'o1')).toBeNull();
+  it('should read nothing for an organization the application does not hold', () => {
+    const foreign = {...context, usersLoadedForOrganizationId: 'o2', organizationStored: false};
+    expect(membershipRefresh(foreign)).toEqual(nothing);
+    expect(membershipRefresh({...foreign, change: MembershipChange.Remove})).toEqual(nothing);
+    expect(membershipRefresh({...foreign, change: MembershipChange.Roles})).toEqual(nothing);
   });
 
-  it('should remove the organization from the user', () => {
-    expect(removeUserOrganization({...user, organizations: ['o1', 'o2']}, 'o1').organizations).toEqual(['o2']);
-    expect(removeUserOrganization(user, 'o1').organizations).toEqual([]);
-    expect(removeUserOrganization(user, 'o2')).toBe(user);
-    expect(removeUserOrganization({id: 'u2', email: 'new@lumeer.io'}, 'o1').organizations).toBeUndefined();
-    expect(removeUserOrganization(null, 'o1')).toBeNull();
+  it('should not read users of another organization', () => {
+    expect(membershipRefresh({...context, usersLoadedForOrganizationId: 'o2'})).toEqual({
+      ...nothing,
+      organization: true,
+    });
   });
 
-  it('should set the organization by the membership', () => {
-    expect(setUserOrganization(user, 'o2', true).organizations).toEqual(['o1', 'o2']);
-    expect(setUserOrganization(user, 'o1', false).organizations).toEqual([]);
+  it('should read only the organization after a change of rights', () => {
+    expect(membershipRefresh({...context, change: MembershipChange.Roles})).toEqual({...nothing, organization: true});
+    expect(membershipRefresh({...context, change: MembershipChange.Roles, userId: 'admin'})).toEqual({
+      ...nothing,
+      organization: true,
+    });
   });
 
-  it('should find the user in the rights of the organization', () => {
-    const organization: Organization = {
-      id: 'o1',
-      permissions: {users: [{id: 'u1', roles: [{type: RoleType.Read}]}], groups: []},
-    };
-    expect(organizationHasUser(organization, 'u1')).toBeTrue();
-    expect(organizationHasUser(organization, 'u2')).toBeFalse();
-    expect(organizationHasUser(organization, null)).toBeFalse();
-    expect(organizationHasUser({id: 'o2'}, 'u1')).toBeFalse();
-    expect(organizationHasUser(null, 'u1')).toBeFalse();
+  it('should read the new organization when administrators add themselves', () => {
+    const joined = {...context, userId: 'admin', usersLoadedForOrganizationId: 'o2', organizationStored: false};
+    expect(membershipRefresh(joined)).toEqual({...nothing, currentUser: true, organization: true});
   });
 
-  it('should merge only the rights to the known organization', () => {
-    const stored: Organization = {
-      id: 'o1',
-      code: 'ORG',
-      name: 'Known name',
-      version: 2,
-      permissions: {users: [{id: 'u1', roles: [{type: RoleType.Read}]}], groups: []},
-    };
-    const administered: Organization = {
-      id: 'o1',
-      code: 'ORG',
-      name: 'Other name',
-      version: 3,
-      permissions: {users: [], groups: []},
-    };
+  it('should drop the organization when administrators remove themselves', () => {
+    const left = {...context, change: MembershipChange.Remove, userId: 'admin'};
+    expect(membershipRefresh(left)).toEqual({...nothing, currentUser: true, dropOrganization: true});
+    expect(membershipRefresh({...left, organizationStored: false})).toEqual({...nothing, currentUser: true});
+  });
 
-    const merged = mergeOrganizationPermissions(stored, administered);
-    expect(merged.name).toBe('Known name');
-    expect(merged.version).toBe(3);
-    expect(merged.permissions.users).toEqual([]);
-    expect(mergeOrganizationPermissions(stored, {id: 'o1'}).permissions).toEqual(stored.permissions);
-    expect(mergeOrganizationPermissions(stored, {id: 'o1'}).version).toBe(2);
+  it('should not take an unknown user for the current one', () => {
+    expect(membershipRefresh({...context, userId: null, currentUserId: null})).toEqual({
+      ...nothing,
+      users: true,
+      organization: true,
+    });
   });
 });

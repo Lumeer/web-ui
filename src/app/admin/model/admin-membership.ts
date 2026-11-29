@@ -16,44 +16,48 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Organization} from '../../core/store/organizations/organization';
-import {User} from '../../core/store/users/user';
-
 /*
- * Membership is linked from both sides: the organization holds the rights of the user
- * and the user holds the ids of the organizations. The application shows only what is linked from both.
+ * Membership is decided and stored by the engine only. After a change made in the administration,
+ * the application reads the affected data again the regular way, it never derives them on its own.
  */
 
-export function addUserOrganization(user: User, organizationId: string): User {
-  const organizations = user?.organizations || [];
-  if (!user || !organizationId || organizations.includes(organizationId)) {
-    return user;
-  }
-  return {...user, organizations: [...organizations, organizationId]};
+export enum MembershipChange {
+  Add = 'add',
+  Remove = 'remove',
+  Roles = 'roles',
 }
 
-export function removeUserOrganization(user: User, organizationId: string): User {
-  if (!user?.organizations?.includes(organizationId)) {
-    return user;
-  }
-  return {...user, organizations: user.organizations.filter(id => id !== organizationId)};
+export interface MembershipContext {
+  change: MembershipChange;
+  organizationId: string;
+  userId: string;
+  currentUserId: string;
+  /* the organization whose users the application currently holds */
+  usersLoadedForOrganizationId: string;
+  /* the application holds the organization */
+  organizationStored: boolean;
 }
 
-export function setUserOrganization(user: User, organizationId: string, member: boolean): User {
-  return member ? addUserOrganization(user, organizationId) : removeUserOrganization(user, organizationId);
+export interface MembershipRefresh {
+  /* read the users of the organization again */
+  users: boolean;
+  /* read the current user again */
+  currentUser: boolean;
+  /* read the organization again */
+  organization: boolean;
+  /* the current user has lost the organization, the engine would refuse to return it */
+  dropOrganization: boolean;
 }
 
-export function organizationHasUser(organization: Organization, userId: string): boolean {
-  return !!userId && (organization?.permissions?.users || []).some(permission => permission.id === userId);
-}
+export function membershipRefresh(context: MembershipContext): MembershipRefresh {
+  const self = !!context.userId && context.userId === context.currentUserId;
+  const lost = self && context.change === MembershipChange.Remove;
+  const usersChanged = context.change !== MembershipChange.Roles;
 
-/**
- * Takes the rights from the administered organization and keeps the rest of the organization as the application knows it.
- */
-export function mergeOrganizationPermissions(stored: Organization, administered: Organization): Organization {
   return {
-    ...stored,
-    permissions: administered.permissions || stored.permissions,
-    version: administered.version || stored.version,
+    users: usersChanged && !lost && context.usersLoadedForOrganizationId === context.organizationId,
+    currentUser: usersChanged && self,
+    organization: !lost && (context.organizationStored || (self && context.change === MembershipChange.Add)),
+    dropOrganization: lost && context.organizationStored,
   };
 }

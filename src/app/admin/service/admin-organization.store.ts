@@ -20,7 +20,7 @@ import {Injectable} from '@angular/core';
 
 import {Store, select} from '@ngrx/store';
 
-import {BehaviorSubject, Observable, forkJoin} from 'rxjs';
+import {BehaviorSubject, Observable, combineLatest, forkJoin} from 'rxjs';
 import {take, tap} from 'rxjs/operators';
 
 import {NotificationService} from '../../core/notifications/notification.service';
@@ -32,7 +32,7 @@ import {User} from '../../core/store/users/user';
 import {UsersAction} from '../../core/store/users/users.action';
 import {selectUsersState} from '../../core/store/users/users.state';
 import {AdminOrganizationDetail, License} from '../model/admin';
-import {mergeOrganizationPermissions, organizationHasUser, setUserOrganization} from '../model/admin-membership';
+import {MembershipChange, membershipRefresh} from '../model/admin-membership';
 import {AdminApiService} from './admin-api.service';
 
 /**
@@ -98,8 +98,8 @@ export class AdminOrganizationStore {
   public addUser(user: User): Observable<User> {
     const organizationId = this.organizationId;
     return this.api.addUser(organizationId, user.id).pipe(
-      tap(added => {
-        this.syncUser(added || user, organizationId, true);
+      tap(() => {
+        this.refreshApplication(MembershipChange.Add, organizationId, user.id);
         this.reloadUsers();
       })
     );
@@ -109,16 +109,20 @@ export class AdminOrganizationStore {
     const organizationId = this.organizationId;
     return this.api.removeUser(organizationId, user.id).pipe(
       tap(() => {
-        this.syncUser(user, organizationId, false);
+        this.refreshApplication(MembershipChange.Remove, organizationId, user.id);
         this.reloadUsers();
       })
     );
   }
 
   public setUserRoles(user: User, roles: any[]): Observable<Organization> {
-    return this.api
-      .setUserRoles(this.organizationId, user.id, roles)
-      .pipe(tap(organization => this.patchOrganization(organization)));
+    const organizationId = this.organizationId;
+    return this.api.setUserRoles(organizationId, user.id, roles).pipe(
+      tap(organization => {
+        this.patchOrganization(organization);
+        this.refreshApplication(MembershipChange.Roles, organizationId, user.id);
+      })
+    );
   }
 
   /* licenses change the limits and the plan of the organization */
@@ -143,7 +147,6 @@ export class AdminOrganizationStore {
         if (this.organizationId === organizationId) {
           this.detail$.next(detail);
           this.users$.next(users);
-          this.syncOrganization(detail?.organization);
         }
       },
       error: () => this.onReloadError(),
@@ -155,52 +158,41 @@ export class AdminOrganizationStore {
     if (detail && detail.organization.id === organization.id) {
       this.detail$.next({...detail, organization});
     }
-    this.syncOrganization(organization);
   }
 
   /*
-   * The application store links the user and the organization from both sides, the same as the engine does.
-   * It needs the organization id in the user, otherwise the member is not shown out of the administration.
+   * The engine has already stored the change. The rest of the application holds its own copy of users
+   * and organizations, so the affected ones are read from the engine again the regular way.
    */
-  private syncUser(user: User, organizationId: string, member: boolean) {
-    this.appStore$.pipe(select(selectUsersState), take(1)).subscribe(state => {
-      const currentUser = state.currentUser?.id === user.id ? state.currentUser : null;
-      const storedUser = state.entities[user.id];
+  private refreshApplication(change: MembershipChange, organizationId: string, userId: string) {
+    combineLatest([
+      this.appStore$.pipe(select(selectUsersState)),
+      this.appStore$.pipe(select(selectOrganizationsDictionary)),
+    ])
+      .pipe(take(1))
+      .subscribe(([usersState, organizations]) => {
+        const refresh = membershipRefresh({
+          change,
+          organizationId,
+          userId,
+          currentUserId: usersState.currentUser?.id,
+          usersLoadedForOrganizationId: usersState.loadedForOrganizationId,
+          organizationStored: !!organizations?.[organizationId],
+        });
 
-      if (currentUser) {
-        const updatedUser = setUserOrganization(currentUser, organizationId, member);
-        this.appStore$.dispatch(new UsersAction.GetCurrentUserSuccess({user: updatedUser}));
-        if (!member) {
+        if (refresh.currentUser) {
+          this.appStore$.dispatch(new UsersAction.GetCurrentUser());
+        }
+        if (refresh.users) {
+          this.appStore$.dispatch(new UsersAction.Get({organizationId, force: true}));
+        }
+        if (refresh.organization) {
+          this.appStore$.dispatch(new OrganizationsAction.GetOne({organizationId}));
+        }
+        if (refresh.dropOrganization) {
           this.appStore$.dispatch(new OrganizationsAction.DeleteSuccess({organizationId}));
         }
-      } else if (storedUser) {
-        const updatedUser = setUserOrganization(storedUser, organizationId, member);
-        this.appStore$.dispatch(new UsersAction.UpdateSuccess({user: updatedUser}));
-      } else if (member && state.loadedForOrganizationId === organizationId) {
-        const updatedUser = setUserOrganization(user, organizationId, member);
-        this.appStore$.dispatch(new UsersAction.UpdateSuccess({user: updatedUser}));
-      }
-    });
-  }
-
-  private syncOrganization(organization: Organization) {
-    if (!organization) {
-      return;
-    }
-
-    let currentUserId: string;
-    this.appStore$.pipe(select(selectUsersState), take(1)).subscribe(state => (currentUserId = state.currentUser?.id));
-
-    this.appStore$.pipe(select(selectOrganizationsDictionary), take(1)).subscribe(organizations => {
-      const storedOrganization = organizations?.[organization.id];
-      if (storedOrganization) {
-        const updated = mergeOrganizationPermissions(storedOrganization, organization);
-        this.appStore$.dispatch(new OrganizationsAction.UpdateSuccess({organization: updated}));
-      } else if (organizationHasUser(organization, currentUserId)) {
-        // the administrator has just become a member, the organization is read the regular way
-        this.appStore$.dispatch(new OrganizationsAction.GetOne({organizationId: organization.id}));
-      }
-    });
+      });
   }
 
   private onReloadError() {
