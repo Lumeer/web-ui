@@ -58,6 +58,7 @@ export function convertUserDtoToModel(dto: UserDto): User {
     language: dto.language,
     affiliatePartner: dto.affiliatePartner,
     emailVerified: dto.emailVerified,
+    admin: !!dto.admin,
     notifications: convertNotificationsFromDto(dto.notifications),
     hints: convertUserHintsDtoToModel(dto.hints),
     onboarding: convertUserOnboardingDtoToModel(dto.onboarding),

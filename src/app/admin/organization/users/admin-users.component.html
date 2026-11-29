@@ -1,0 +1,49 @@
+<ng-container *ngIf="store.detail$ | async as detail">
+  <div class="mt-4" *ngIf="{users: store.users$ | async, userIds: userIds$ | async, found: foundUsers$ | async} as data">
+    <h4 class="mb-2" i18n="@@admin.users.add.title">Add an existing user</h4>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text" id="search-existing-user"><i class="fas fa-search"></i></span>
+      <input id="existingUserSearch" class="form-control" type="search"
+             inputmode="search"
+             placeholder="Search all users by email or name..."
+             i18n-placeholder="@@admin.users.add.placeholder"
+             aria-describedby="search-existing-user"
+             [ngModel]="search"
+             (ngModelChange)="onSearch($event)">
+    </div>
+    <div class="form-text" i18n="@@admin.users.add.hint">Only users who already have a Lumeer account can be added. The user gets the right to read the organization.</div>
+
+    <ul class="list-group mt-2 found-users" *ngIf="data.found">
+      <li class="list-group-item d-flex flex-row flex-nowrap align-items-center"
+          *ngFor="let user of data.found; trackBy: trackById">
+        <user-stamp class="d-block flex-grow-1" [email]="user.email" [userName]="user.name"></user-stamp>
+        <span *ngIf="data.userIds | includes:user.id" class="text-secondary small"
+              i18n="@@admin.users.add.member">Already in the organization</span>
+        <button *ngIf="!(data.userIds | includes:user.id)" type="button" class="btn btn-sm btn-primary add-user"
+                (click)="onAdd(user)">
+          <i class="fas fa-user-plus me-1" aria-hidden="true"></i><span i18n="@@admin.users.add.button">Add</span>
+        </button>
+      </li>
+      <li class="list-group-item text-secondary" *ngIf="!data.found.length"
+          i18n="@@admin.users.add.empty">No user found.</li>
+    </ul>
+
+    <user-table class="d-block mt-4"
+                [users]="data.users"
+                [resourcePermissionType]="permissionType"
+                [teams]="noTeams"
+                [organization]="detail.organization"
+                [project]="null"
+                [permissionsMap]="permissionType | resourceTypePermissionsMap:detail.organization.permissions"
+                [color]="detail.organization.color"
+                [editableGroups]="false"
+                [deletableUserIds]="noUserIds"
+                [removableUserIds]="data.userIds"
+                [editableUserIds]="data.userIds"
+                [workspace]="workspace$ | async"
+                [canManageUserDetail]="false"
+                (userRolesChange)="onRolesChange($event)"
+                (userRemoved)="onRemove($event)">
+    </user-table>
+  </div>
+</ng-container>

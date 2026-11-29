@@ -1,0 +1,73 @@
+<div class="my-4" *ngIf="store.licenses$ | async as licenses">
+  <div class="d-flex flex-row flex-nowrap align-items-center mb-2">
+    <h5 class="mb-0 flex-grow-1" i18n="@@admin.organization.tab.licenses">Licenses</h5>
+    <button type="button" class="btn btn-sm btn-primary add-license" (click)="onAdd()">
+      <i class="fas fa-plus me-1" aria-hidden="true"></i><span i18n="@@admin.license.add">Add license</span>
+    </button>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-striped table-borderless">
+      <caption i18n="@@admin.licenses.caption">Licenses and orders of the organization. Only a paid license within its dates changes the limits.</caption>
+      <thead>
+        <tr>
+          <th i18n="@@organizations.tab.detail.payments.title.placedOn">Placed on</th>
+          <th i18n="@@organizations.tab.detail.payments.title.serviceLevel">Service Level</th>
+          <th i18n="@@organizations.tab.detail.payments.title.users"># Users</th>
+          <th i18n="@@organizations.tab.detail.payments.title.price">Price</th>
+          <th i18n="@@organizations.tab.detail.payments.title.state">State</th>
+          <th i18n="@@organizations.tab.detail.payments.title.validFrom">Valid from</th>
+          <th i18n="@@organizations.tab.detail.payments.title.validUntil">Valid until</th>
+          <th i18n="@@admin.licenses.title.limits">Changed limits</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let license of licenses; trackBy: trackById" class="license">
+          <td class="align-middle">{{ license.date | date:'shortDate' }}</td>
+          <td class="align-middle"><admin-plan-badge [serviceLevel]="license.serviceLevel"></admin-plan-badge></td>
+          <td class="align-middle">{{ license.users }}</td>
+          <td class="align-middle">{{ license.currency }} {{ license.amount | number:'1.2-2' }}</td>
+          <td class="align-middle">
+            <span *ngIf="license.state === state.Paid && isActive(license)" class="badge rounded-pill bg-success p-2" i18n="@@admin.license.state.active">Active</span>
+            <span *ngIf="license.state === state.Paid && !isActive(license)" class="badge rounded-pill bg-secondary p-2" i18n="@@organizations.tab.detail.payments.paid">Paid</span>
+            <span *ngIf="license.state === state.Canceled" class="badge rounded-pill bg-light p-2" i18n="@@organizations.tab.detail.payments.canceled">Canceled</span>
+            <span *ngIf="license.state === state.Timeouted" class="badge rounded-pill bg-light p-2" i18n="@@organizations.tab.detail.payments.timeouted">Timeouted</span>
+            <span *ngIf="license.state === state.Refunded" class="badge rounded-pill bg-light p-2" i18n="@@admin.license.state.refunded">Refunded</span>
+            <span *ngIf="license.state !== state.Paid && license.state !== state.Canceled && license.state !== state.Timeouted && license.state !== state.Refunded"
+                  class="badge rounded-pill bg-danger p-2" i18n="@@organizations.tab.detail.payments.ordered">Ordered</span>
+          </td>
+          <td class="align-middle">{{ license.start | date:'shortDate' }}</td>
+          <td class="align-middle" [class.text-danger]="license.validUntil < now">{{ license.validUntil | date:'shortDate' }}</td>
+          <td class="align-middle">
+            <span *ngIf="paramsCount(license)" class="badge badge-lg badge-outline-info" [title]="paramsTitle(license)">{{ paramsCount(license) }}</span>
+          </td>
+          <td class="align-middle text-end text-nowrap">
+            <button *ngIf="license.state !== state.Paid" type="button" class="btn btn-sm btn-outline-success ms-1 mark-paid"
+                    title="Mark as paid" i18n-title="@@admin.license.markPaid"
+                    (click)="onSetState(license, state.Paid)">
+              <i class="fas fa-check" aria-hidden="true"></i>
+            </button>
+            <button *ngIf="license.state === state.Paid" type="button" class="btn btn-sm btn-outline-secondary ms-1 cancel-license"
+                    title="Cancel license" i18n-title="@@admin.license.cancel"
+                    (click)="onSetState(license, state.Canceled)">
+              <i class="fas fa-ban" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary ms-1 edit-license"
+                    title="Edit license" i18n-title="@@admin.license.edit"
+                    (click)="onEdit(license)">
+              <i class="fas fa-pen" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger ms-1 delete-license"
+                    title="Delete license" i18n-title="@@admin.license.delete"
+                    (click)="onDelete(license)">
+              <i class="far fa-trash-alt" aria-hidden="true"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="!licenses.length">
+          <td colspan="9" class="align-middle text-center" i18n="@@admin.licenses.empty">The organization has no license, it uses the Free plan.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

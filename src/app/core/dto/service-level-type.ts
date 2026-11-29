@@ -20,9 +20,11 @@
 export enum ServiceLevelType {
   FREE = 'FREE',
   BASIC = 'BASIC',
+  CORPORATE = 'CORPORATE',
 }
 
 export const serviceLevelMap: {[id: string]: ServiceLevelType} = {
   [ServiceLevelType.FREE]: ServiceLevelType.FREE,
   [ServiceLevelType.BASIC]: ServiceLevelType.BASIC,
+  [ServiceLevelType.CORPORATE]: ServiceLevelType.CORPORATE,
 };

@@ -1,0 +1,105 @@
+<modal-wrapper class="d-block"
+               [dialogType]="dialogType.Primary"
+               [performingAction]="performingAction$ | async"
+               [submitDisabled]="errors.length > 0"
+               (onSubmit)="onSubmit()"
+               (onClose)="hideDialog()">
+
+  <span class="title" *ngIf="!license" i18n="@@admin.license.add">Add license</span>
+  <span class="title" *ngIf="license" i18n="@@admin.license.edit">Edit license</span>
+
+  <div class="body p-3">
+    <form class="license-form" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label" for="licenseStart" i18n="@@organizations.tab.detail.payments.title.validFrom">Valid from</label>
+          <input class="form-control" type="date" id="licenseStart" name="start" required
+                 [class.is-invalid]="errors | includes:error.Dates"
+                 [(ngModel)]="value.start" (ngModelChange)="validate()"/>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label" for="licenseValidUntil" i18n="@@organizations.tab.detail.payments.title.validUntil">Valid until</label>
+          <input class="form-control" type="date" id="licenseValidUntil" name="validUntil" required
+                 [class.is-invalid]="errors | includes:error.Dates"
+                 [(ngModel)]="value.validUntil" (ngModelChange)="validate()"/>
+          <div class="invalid-feedback" i18n="@@admin.license.error.dates">The license must start before it ends.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12 col-md-4 mb-3">
+          <label class="form-label" for="licenseLevel" i18n="@@organizations.tab.detail.payments.title.serviceLevel">Service Level</label>
+          <select class="form-select" id="licenseLevel" name="serviceLevel"
+                  [(ngModel)]="value.serviceLevel" (ngModelChange)="validate()">
+            <option [ngValue]="level.BASIC" i18n="@@organizations.tab.detail.payments.business">Business</option>
+            <option [ngValue]="level.CORPORATE" i18n="@@admin.plan.corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+          <label class="form-label" for="licenseUsers" i18n="@@admin.license.users">Number of users</label>
+          <input class="form-control" type="number" min="1" step="1" id="licenseUsers" name="users" required
+                 [class.is-invalid]="errors | includes:error.Users"
+                 [(ngModel)]="value.users" (ngModelChange)="validate()"/>
+          <div class="form-text" *ngIf="value.serviceLevel === level.BASIC" i18n="@@admin.license.users.hint">Business allows 99 users at most, Corporate has no such cap.</div>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+          <label class="form-label" for="licenseState" i18n="@@organizations.tab.detail.payments.title.state">State</label>
+          <select class="form-select" id="licenseState" name="state"
+                  [(ngModel)]="value.state" (ngModelChange)="validate()">
+            <option [ngValue]="state.Paid" i18n="@@organizations.tab.detail.payments.paid">Paid</option>
+            <option [ngValue]="state.Created" i18n="@@organizations.tab.detail.payments.ordered">Ordered</option>
+            <option [ngValue]="state.Canceled" i18n="@@organizations.tab.detail.payments.canceled">Canceled</option>
+            <option *ngIf="value.state === state.PaymentMethodChosen" [ngValue]="state.PaymentMethodChosen">PAYMENT_METHOD_CHOSEN</option>
+            <option *ngIf="value.state === state.Authorized" [ngValue]="state.Authorized">AUTHORIZED</option>
+            <option *ngIf="value.state === state.Timeouted" [ngValue]="state.Timeouted" i18n="@@organizations.tab.detail.payments.timeouted">Timeouted</option>
+            <option *ngIf="value.state === state.Refunded" [ngValue]="state.Refunded" i18n="@@admin.license.state.refunded">Refunded</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12 col-md-4 mb-3">
+          <label class="form-label" for="licenseAmount" i18n="@@organizations.tab.detail.payments.title.price">Price</label>
+          <input class="form-control" type="number" min="0" step="1" id="licenseAmount" name="amount"
+                 [class.is-invalid]="errors | includes:error.Amount"
+                 [(ngModel)]="value.amount" (ngModelChange)="validate()"/>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+          <label class="form-label" for="licenseCurrency" i18n="@@admin.license.currency">Currency</label>
+          <select class="form-select" id="licenseCurrency" name="currency" [(ngModel)]="value.currency">
+            <option *ngFor="let currency of currencies; trackBy: trackByValue" [ngValue]="currency">{{ currency }}</option>
+          </select>
+        </div>
+      </div>
+
+      <h6 class="mt-2" i18n="@@admin.license.limits">Limits</h6>
+      <p class="small text-secondary" i18n="@@admin.license.limits.hint">Leave a limit empty to use the default of the Business plan shown as the placeholder. Limits which are unlimited by default also accept -1 for unlimited.</p>
+
+      <div *ngIf="errors | includes:error.Params" class="alert alert-danger" role="alert"
+           i18n="@@admin.license.error.params">Limits must be positive whole numbers. Only limits which are unlimited by default accept -1.</div>
+
+      <div class="row">
+        <div class="col-12 col-md-6 mb-3" *ngFor="let limit of params; trackBy: trackByValue">
+          <label class="form-label" [for]="'licenseParam-' + limit">{{ limit | adminLimitName }}</label>
+          <input class="form-control" type="number" min="-1" step="1"
+                 [id]="'licenseParam-' + limit" [name]="'param-' + limit"
+                 [placeholder]="limit | adminLimitDefault"
+                 [(ngModel)]="value.params[limit]" (ngModelChange)="validate()"/>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+          <label class="form-label" for="licenseParam-groups">{{ param.Groups | adminLimitName }}</label>
+          <select class="form-select" id="licenseParam-groups" name="param-groups"
+                  [(ngModel)]="value.params[param.Groups]">
+            <option [ngValue]="undefined" i18n="@@admin.license.limits.default">Default (allowed)</option>
+            <option ngValue="true" i18n="@@admin.limits.allowed">Allowed</option>
+            <option ngValue="false" i18n="@@admin.limits.notAllowed">Not allowed</option>
+          </select>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <span class="button-cancel" i18n="@@button.cancel">Cancel</span>
+  <span class="button-submit" i18n="@@button.save">Save</span>
+
+</modal-wrapper>

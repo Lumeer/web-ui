@@ -36,6 +36,15 @@
              aria-hidden="true"></i>&nbsp;
           <span i18n="@@menu.user.settings">User Settings</span>
         </button>
+        <button *ngIf="data.currentUser?.admin" mat-menu-item
+                routerLink="/admin"
+                title="Administration of all organizations"
+                i18n-title="@@menu.administration.title">
+          <i class="far fa-fw fa-user-shield"
+             data-fa-transform="left-4"
+             aria-hidden="true"></i>&nbsp;
+          <span i18n="@@menu.administration">Administration</span>
+        </button>
         <button mat-menu-item (click)="onGetInTouchClick()"
                 title="Get in Touch with Us"
                 i18n-title="@@menu.getInTouch">

@@ -24,6 +24,7 @@ import {RouterStateSerializer, StoreRouterConnectingModule} from '@ngrx/router-s
 import {AuthGuard} from './auth/auth.guard';
 import {HomeComponent} from './core/components/home.component';
 import {RedirectComponent} from './core/components/redirect.component';
+import {AdminGuard} from './core/guards/admin.guard';
 import {CurrentUserGuard} from './core/guards/current-user.guard';
 import {OrganizationsProjectsGuard} from './core/guards/data/organizations-projects.guard';
 import {PageNotFoundGuard} from './core/guards/page-not-found.guard';
@@ -58,6 +59,14 @@ const appRoutes: Routes = [
       organizations: OrganizationsProjectsGuard,
     },
     component: RedirectComponent,
+  },
+  {
+    path: 'admin',
+    canActivate: [AuthGuard, CurrentUserGuard, AdminGuard],
+    resolve: {
+      organizations: OrganizationsProjectsGuard,
+    },
+    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
   },
   {
     path: '**',

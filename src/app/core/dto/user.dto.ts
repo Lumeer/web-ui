@@ -35,6 +35,7 @@ export interface UserDto {
   language?: string;
   affiliatePartner?: boolean;
   emailVerified?: boolean;
+  admin?: boolean;
   notifications?: NotificationsSettingsDto;
   hints?: UserHintsDto;
   onboarding?: UserOnboardingDto;
