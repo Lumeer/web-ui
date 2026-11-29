@@ -18,13 +18,21 @@
  */
 import {Injectable} from '@angular/core';
 
-import {BehaviorSubject, Observable, forkJoin} from 'rxjs';
-import {tap} from 'rxjs/operators';
+import {Store, select} from '@ngrx/store';
+
+import {BehaviorSubject, Observable, combineLatest, forkJoin} from 'rxjs';
+import {take, tap} from 'rxjs/operators';
 
 import {NotificationService} from '../../core/notifications/notification.service';
+import {AppState} from '../../core/store/app.state';
 import {Organization} from '../../core/store/organizations/organization';
+import {OrganizationsAction} from '../../core/store/organizations/organizations.action';
+import {selectOrganizationsDictionary} from '../../core/store/organizations/organizations.state';
 import {User} from '../../core/store/users/user';
+import {UsersAction} from '../../core/store/users/users.action';
+import {selectUsersState} from '../../core/store/users/users.state';
 import {AdminOrganizationDetail, License} from '../model/admin';
+import {MembershipChange, membershipRefresh} from '../model/admin-membership';
 import {AdminApiService} from './admin-api.service';
 
 /**
@@ -43,7 +51,8 @@ export class AdminOrganizationStore {
 
   constructor(
     private api: AdminApiService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private appStore$: Store<AppState>
   ) {}
 
   public load(organizationId: string) {
@@ -87,17 +96,33 @@ export class AdminOrganizationStore {
   }
 
   public addUser(user: User): Observable<User> {
-    return this.api.addUser(this.organizationId, user.id).pipe(tap(() => this.reloadUsers()));
+    const organizationId = this.organizationId;
+    return this.api.addUser(organizationId, user.id).pipe(
+      tap(() => {
+        this.refreshApplication(MembershipChange.Add, organizationId, user.id);
+        this.reloadUsers();
+      })
+    );
   }
 
   public removeUser(user: User): Observable<any> {
-    return this.api.removeUser(this.organizationId, user.id).pipe(tap(() => this.reloadUsers()));
+    const organizationId = this.organizationId;
+    return this.api.removeUser(organizationId, user.id).pipe(
+      tap(() => {
+        this.refreshApplication(MembershipChange.Remove, organizationId, user.id);
+        this.reloadUsers();
+      })
+    );
   }
 
   public setUserRoles(user: User, roles: any[]): Observable<Organization> {
-    return this.api
-      .setUserRoles(this.organizationId, user.id, roles)
-      .pipe(tap(organization => this.patchOrganization(organization)));
+    const organizationId = this.organizationId;
+    return this.api.setUserRoles(organizationId, user.id, roles).pipe(
+      tap(organization => {
+        this.patchOrganization(organization);
+        this.refreshApplication(MembershipChange.Roles, organizationId, user.id);
+      })
+    );
   }
 
   /* licenses change the limits and the plan of the organization */
@@ -133,6 +158,41 @@ export class AdminOrganizationStore {
     if (detail && detail.organization.id === organization.id) {
       this.detail$.next({...detail, organization});
     }
+  }
+
+  /*
+   * The engine has already stored the change. The rest of the application holds its own copy of users
+   * and organizations, so the affected ones are read from the engine again the regular way.
+   */
+  private refreshApplication(change: MembershipChange, organizationId: string, userId: string) {
+    combineLatest([
+      this.appStore$.pipe(select(selectUsersState)),
+      this.appStore$.pipe(select(selectOrganizationsDictionary)),
+    ])
+      .pipe(take(1))
+      .subscribe(([usersState, organizations]) => {
+        const refresh = membershipRefresh({
+          change,
+          organizationId,
+          userId,
+          currentUserId: usersState.currentUser?.id,
+          usersLoadedForOrganizationId: usersState.loadedForOrganizationId,
+          organizationStored: !!organizations?.[organizationId],
+        });
+
+        if (refresh.currentUser) {
+          this.appStore$.dispatch(new UsersAction.GetCurrentUser());
+        }
+        if (refresh.users) {
+          this.appStore$.dispatch(new UsersAction.Get({organizationId, force: true}));
+        }
+        if (refresh.organization) {
+          this.appStore$.dispatch(new OrganizationsAction.GetOne({organizationId}));
+        }
+        if (refresh.dropOrganization) {
+          this.appStore$.dispatch(new OrganizationsAction.DeleteSuccess({organizationId}));
+        }
+      });
   }
 
   private onReloadError() {
