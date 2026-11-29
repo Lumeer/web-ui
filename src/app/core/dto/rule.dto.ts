@@ -18,6 +18,11 @@
  */
 import {BlocklyRuleConfiguration} from '../model/rule';
 
+export interface CreatedRuleDto<T> {
+  ruleId: string;
+  resource: T;
+}
+
 export interface RuleDto {
   name: string;
   type: string;

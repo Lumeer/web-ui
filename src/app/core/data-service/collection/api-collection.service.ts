@@ -28,7 +28,7 @@ import {ConfigurationService} from '../../../configuration/configuration.service
 import {AttributeDto, CollectionDto} from '../../dto';
 import {CollectionPurposeDto} from '../../dto/collection.dto';
 import {ImportedCollectionDto} from '../../dto/imported-collection.dto';
-import {RuleDto} from '../../dto/rule.dto';
+import {CreatedRuleDto, RuleDto} from '../../dto/rule.dto';
 import {AppIdService} from '../../service/app-id.service';
 import {AppState} from '../../store/app.state';
 import {Workspace} from '../../store/navigation/workspace';
@@ -51,9 +51,12 @@ export class ApiCollectionService extends ApiPermissionService implements Collec
   }
 
   public updateCollection(collection: CollectionDto, workspace?: Workspace): Observable<CollectionDto> {
-    return this.httpClient.put<CollectionDto>(`${this.apiPrefix(workspace)}/${collection.id}`, collection, {
-      headers: {...this.workspaceHeaders(workspace)},
-    });
+    // rules have their own endpoints
+    return this.httpClient.put<CollectionDto>(
+      `${this.apiPrefix(workspace)}/${collection.id}`,
+      {...collection, rules: undefined},
+      {headers: {...this.workspaceHeaders(workspace)}}
+    );
   }
 
   public updatePurpose(
@@ -64,7 +67,22 @@ export class ApiCollectionService extends ApiPermissionService implements Collec
     return this.httpClient.put<CollectionDto>(`${this.apiPrefix(workspace)}/${collectionId}/purpose`, purpose);
   }
 
-  public upsertRule(
+  public createRule(
+    collectionId: string,
+    ruleDto: RuleDto,
+    workspace?: Workspace
+  ): Observable<CreatedRuleDto<CollectionDto>> {
+    return this.httpClient.post<CreatedRuleDto<CollectionDto>>(
+      `${this.apiPrefix(workspace)}/${collectionId}/rule`,
+      ruleDto
+    );
+  }
+
+  public deleteRule(collectionId: string, ruleId: string, workspace?: Workspace): Observable<CollectionDto> {
+    return this.httpClient.delete<CollectionDto>(`${this.apiPrefix(workspace)}/${collectionId}/rule/${ruleId}`);
+  }
+
+  public updateRule(
     collectionId: string,
     ruleId: string,
     ruleDto: RuleDto,

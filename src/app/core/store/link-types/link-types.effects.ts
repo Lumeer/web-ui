@@ -21,11 +21,13 @@ import {Injectable} from '@angular/core';
 import {Actions, createEffect, ofType} from '@ngrx/effects';
 import {Action, Store, select} from '@ngrx/store';
 
-import {EMPTY, of} from 'rxjs';
+import {EMPTY, Observable, of} from 'rxjs';
 import {catchError, filter, map, mergeMap, take, tap, withLatestFrom} from 'rxjs/operators';
 
 import {LinkTypeService} from '../../data-service';
 import {LinkTypeDto} from '../../dto';
+import {CreatedRuleDto} from '../../dto/rule.dto';
+import {Rule} from '../../model/rule';
 import {AppState} from '../app.state';
 import * as AuditLogActions from '../audit-logs/audit-logs.actions';
 import {convertAttributeDtoToModel, convertAttributeModelToDto} from '../collections/attribute.converter';
@@ -147,14 +149,51 @@ export class LinkTypesEffects {
         const oldLinkType = linkTypesMap[linkTypeId];
 
         const ruleDto = convertRuleToDto(rule);
-        return this.linkTypeService.upsertRule(linkTypeId, rule.id, ruleDto, action.payload.workspace).pipe(
-          map((dto: LinkTypeDto) => convertLinkTypeDtoToModel(dto, oldLinkType?.correlationId)),
-          mergeMap(linkType => [
-            new LinkTypesAction.UpsertRuleSuccess({linkType}),
-            ...createCallbackActions(onSuccess),
+        // the engine gives a new rule its id
+        const saved$: Observable<CreatedRuleDto<LinkTypeDto>> = rule.id
+          ? this.linkTypeService
+              .updateRule(linkTypeId, rule.id, ruleDto, action.payload.workspace)
+              .pipe(map(resource => ({ruleId: rule.id, resource})))
+          : this.linkTypeService.createRule(linkTypeId, ruleDto, action.payload.workspace);
+        return saved$.pipe(
+          mergeMap(({ruleId, resource}) => [
+            new LinkTypesAction.UpsertRuleSuccess({
+              linkType: convertLinkTypeDtoToModel(resource, oldLinkType?.correlationId),
+            }),
+            ...createCallbackActions(onSuccess, <Rule>{...rule, id: ruleId}),
           ]),
           catchError(error => of(new LinkTypesAction.UpsertRuleFailure({error}), ...createCallbackActions(onFailure)))
         );
+      })
+    )
+  );
+
+  public deleteRule$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<LinkTypesAction.DeleteRule>(LinkTypesActionType.DELETE_RULE),
+      withLatestFrom(this.store$.pipe(select(selectLinkTypesDictionary))),
+      mergeMap(([action, linkTypesMap]) => {
+        const {linkTypeId, ruleId, workspace} = action.payload;
+        return this.linkTypeService.deleteRule(linkTypeId, ruleId, workspace).pipe(
+          map(
+            dto =>
+              new LinkTypesAction.DeleteRuleSuccess({
+                linkType: convertLinkTypeDtoToModel(dto, linkTypesMap[linkTypeId]?.correlationId),
+              })
+          ),
+          catchError(error => of(new LinkTypesAction.DeleteRuleFailure({error})))
+        );
+      })
+    )
+  );
+
+  public deleteRuleFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<LinkTypesAction.DeleteRuleFailure>(LinkTypesActionType.DELETE_RULE_FAILURE),
+      tap(action => console.error(action.payload.error)),
+      map(() => {
+        const message = $localize`:@@resource.rule.delete.fail:Could not delete automation`;
+        return new NotificationsAction.Error({message});
       })
     )
   );

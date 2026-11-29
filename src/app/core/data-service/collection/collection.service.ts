@@ -21,7 +21,7 @@ import {Observable} from 'rxjs';
 import {AttributeDto, CollectionDto} from '../../dto';
 import {CollectionPurposeDto} from '../../dto/collection.dto';
 import {ImportedCollectionDto} from '../../dto/imported-collection.dto';
-import {RuleDto} from '../../dto/rule.dto';
+import {CreatedRuleDto, RuleDto} from '../../dto/rule.dto';
 import {Workspace} from '../../store/navigation/workspace';
 import {PermissionService} from '../common/permission.service';
 
@@ -30,7 +30,15 @@ export abstract class CollectionService extends PermissionService {
 
   public abstract updateCollection(collection: CollectionDto, workspace?: Workspace): Observable<CollectionDto>;
 
-  public abstract upsertRule(
+  public abstract createRule(
+    collectionId: string,
+    ruleDto: RuleDto,
+    workspace?: Workspace
+  ): Observable<CreatedRuleDto<CollectionDto>>;
+
+  public abstract deleteRule(collectionId: string, ruleId: string, workspace?: Workspace): Observable<CollectionDto>;
+
+  public abstract updateRule(
     collectionId: string,
     ruleId: string,
     ruleDto: RuleDto,

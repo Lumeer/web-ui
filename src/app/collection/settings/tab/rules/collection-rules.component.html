@@ -41,7 +41,7 @@
           [ruleIndex]="idx"
           [ruleNames]="data.ruleNames"
           (onCancelNewRule)="onCancelNewRule($event)"
-          (onSaveRule)="onSaveRule(data.collection, $event)">
+          (onSaveRule)="onSaveRule(data.collection, $event, idx)">
         </add-rule-form>
       </li>
 

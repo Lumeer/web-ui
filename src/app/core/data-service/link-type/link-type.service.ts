@@ -19,7 +19,7 @@
 import {Observable} from 'rxjs';
 
 import {AttributeDto, LinkTypeDto} from '../../dto';
-import {RuleDto} from '../../dto/rule.dto';
+import {CreatedRuleDto, RuleDto} from '../../dto/rule.dto';
 import {Workspace} from '../../store/navigation/workspace';
 
 export abstract class LinkTypeService {
@@ -29,7 +29,15 @@ export abstract class LinkTypeService {
 
   public abstract updateLinkType(id: string, linkType: LinkTypeDto, workspace?: Workspace): Observable<LinkTypeDto>;
 
-  public abstract upsertRule(
+  public abstract createRule(
+    linkTypeId: string,
+    ruleDto: RuleDto,
+    workspace?: Workspace
+  ): Observable<CreatedRuleDto<LinkTypeDto>>;
+
+  public abstract deleteRule(linkTypeId: string, ruleId: string, workspace?: Workspace): Observable<LinkTypeDto>;
+
+  public abstract updateRule(
     collectionId: string,
     ruleId: string,
     ruleDto: RuleDto,

@@ -27,7 +27,7 @@ import {map, take} from 'rxjs/operators';
 import {ConfigurationService} from '../../../configuration/configuration.service';
 import {generateId} from '../../../shared/utils/resource.utils';
 import {AttributeDto, LinkTypeDto} from '../../dto';
-import {RuleDto} from '../../dto/rule.dto';
+import {CreatedRuleDto, RuleDto} from '../../dto/rule.dto';
 import {BaseService} from '../../rest/base.service';
 import {AppState} from '../../store/app.state';
 import {convertCollectionModelToDto} from '../../store/collections/collection.converter';
@@ -61,7 +61,32 @@ export class PublicLinkTypeService extends BaseService implements LinkTypeServic
     );
   }
 
-  public upsertRule(
+  public createRule(
+    linkTypeId: string,
+    ruleDto: RuleDto,
+    workspace?: Workspace
+  ): Observable<CreatedRuleDto<LinkTypeDto>> {
+    // a public project is not stored, the rule gets an id here
+    const ruleId = generateId();
+    return this.updateRule(linkTypeId, ruleId, ruleDto, workspace).pipe(map(resource => ({ruleId, resource})));
+  }
+
+  public deleteRule(linkTypeId: string, ruleId: string): Observable<LinkTypeDto> {
+    return this.store$.pipe(
+      select(selectLinkTypeById(linkTypeId)),
+      map(linkType => {
+        const oldLinkType = convertCollectionModelToDto(linkType);
+
+        const rules = {...oldLinkType.rules};
+        delete rules[ruleId];
+
+        return {...oldLinkType, rules, version: (linkType.version || 0) + 1};
+      }),
+      take(1)
+    );
+  }
+
+  public updateRule(
     linkTypeId: string,
     ruleId: string,
     ruleDto: RuleDto,

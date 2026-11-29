@@ -20,7 +20,7 @@ import {Action} from '@ngrx/store';
 
 import {Observable, of} from 'rxjs';
 
-import {generateCorrelationId} from '../../../shared/utils/resource.utils';
+import {generateId} from '../../../shared/utils/resource.utils';
 import {CronRuleConfigurationDto, RuleDto} from '../../dto/rule.dto';
 import {languageCodeMap} from '../../model/language';
 import {
@@ -98,7 +98,8 @@ export function convertRulesToDto(model: Rule[]): Record<string, RuleDto> {
   }
 
   return model.reduce((result, rule) => {
-    result[rule.id || generateCorrelationId()] = convertRuleToDto(rule);
+    // the id is a key of the rules in the database, it must not contain a dot
+    result[rule.id || generateId()] = convertRuleToDto(rule);
     return result;
   }, {});
 }

@@ -43,6 +43,10 @@ export enum LinkTypesActionType {
   UPSERT_RULE_SUCCESS = '[Link Types] Upsert Rule :: Success',
   UPSERT_RULE_FAILURE = '[Link Types] Upsert Rule :: Failure',
 
+  DELETE_RULE = '[Link Types] Delete Rule',
+  DELETE_RULE_SUCCESS = '[Link Types] Delete Rule :: Success',
+  DELETE_RULE_FAILURE = '[Link Types] Delete Rule :: Failure',
+
   DELETE = '[Link Types] Delete',
   DELETE_SUCCESS = '[Link Types] Delete :: Success',
   DELETE_FAILURE = '[Link Types] Delete :: Failure',
@@ -219,7 +223,7 @@ export namespace LinkTypesAction {
       public payload: {
         linkTypeId: string;
         rule: Rule;
-        onSuccess?: () => void;
+        onSuccess?: (rule: Rule) => void;
         onFailure?: () => void;
         workspace?: Workspace;
       }
@@ -234,6 +238,24 @@ export namespace LinkTypesAction {
 
   export class UpsertRuleFailure implements Action {
     public readonly type = LinkTypesActionType.UPSERT_RULE_FAILURE;
+
+    public constructor(public payload: {error: any}) {}
+  }
+
+  export class DeleteRule implements Action {
+    public readonly type = LinkTypesActionType.DELETE_RULE;
+
+    public constructor(public payload: {linkTypeId: string; ruleId: string; workspace?: Workspace}) {}
+  }
+
+  export class DeleteRuleSuccess implements Action {
+    public readonly type = LinkTypesActionType.DELETE_RULE_SUCCESS;
+
+    public constructor(public payload: {linkType: LinkType}) {}
+  }
+
+  export class DeleteRuleFailure implements Action {
+    public readonly type = LinkTypesActionType.DELETE_RULE_FAILURE;
 
     public constructor(public payload: {error: any}) {}
   }
@@ -300,6 +322,9 @@ export namespace LinkTypesAction {
     | UpsertRule
     | UpsertRuleSuccess
     | UpsertRuleFailure
+    | DeleteRule
+    | DeleteRuleSuccess
+    | DeleteRuleFailure
     | Delete
     | DeleteSuccess
     | DeleteFailure
