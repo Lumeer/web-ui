@@ -19,6 +19,9 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 
+import {AdminComponent} from './admin.component';
+import {AdminCleanupComponent} from './cleanup/admin-cleanup.component';
+import {AdminMigrationComponent} from './migration/admin-migration.component';
 import {AdminOrganizationComponent} from './organization/admin-organization.component';
 import {AdminLicensesComponent} from './organization/licenses/admin-licenses.component';
 import {AdminLimitsComponent} from './organization/limits/admin-limits.component';
@@ -26,11 +29,6 @@ import {AdminUsersComponent} from './organization/users/admin-users.component';
 import {AdminOrganizationsComponent} from './organizations/admin-organizations.component';
 
 const adminRoutes: Routes = [
-  {
-    path: '',
-    pathMatch: 'full',
-    component: AdminOrganizationsComponent,
-  },
   {
     path: 'o/:organizationId',
     component: AdminOrganizationComponent,
@@ -51,6 +49,25 @@ const adminRoutes: Routes = [
         path: '',
         redirectTo: 'licenses',
         pathMatch: 'full',
+      },
+    ],
+  },
+  {
+    path: '',
+    component: AdminComponent,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        component: AdminOrganizationsComponent,
+      },
+      {
+        path: 'cleanup',
+        component: AdminCleanupComponent,
+      },
+      {
+        path: 'migration',
+        component: AdminMigrationComponent,
       },
     ],
   },

@@ -1,0 +1,30 @@
+<top-panel-wrapper>
+  <div class="col-12 col-lg-11 col-xl-10 container-fluid mx-auto content">
+    <h3 class="mt-4 mb-3">
+      <i class="far fa-user-shield me-2" aria-hidden="true"></i><span i18n="@@menu.administration">Administration</span>
+    </h3>
+
+    <ul class="nav nav-tabs">
+      <li role="presentation" class="nav-item">
+        <a [routerLink]="['/admin']"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="exact"
+           class="nav-link"
+           i18n="@@admin.tab.organizations">Organizations</a>
+      </li>
+      <li role="presentation" class="nav-item">
+        <a [routerLink]="['/admin', 'cleanup']"
+           routerLinkActive="active"
+           class="nav-link"
+           i18n="@@admin.tab.cleanup">Cleanup</a>
+      </li>
+      <li role="presentation" class="nav-item">
+        <a [routerLink]="['/admin', 'migration']"
+           routerLinkActive="active"
+           class="nav-link"
+           i18n="@@admin.tab.migration">Automation migration</a>
+      </li>
+    </ul>
+    <router-outlet></router-outlet>
+  </div>
+</top-panel-wrapper>

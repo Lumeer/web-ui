@@ -9755,6 +9755,350 @@
           <context context-type="sourcefile">src/app/shared/top-panel/user-panel/user-menu/user-menu.component.html</context>
           <context context-type="linenumber">41</context>
         </context-group>
+      </trans-unit><trans-unit id="admin.tab.organizations" datatype="html">
+        <source>Organizations</source><target state="final">Organizace</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/admin.component.html</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.tab.cleanup" datatype="html">
+        <source>Cleanup</source><target state="final">Úklid</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/admin.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.tab.migration" datatype="html">
+        <source>Automation migration</source><target state="final">Migrace automatizací</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/admin.component.html</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.title" datatype="html">
+        <source>Organizations without recent activity</source><target state="final">Organizace bez nedávné aktivity</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.description" datatype="html">
+        <source>Lists organizations where no user has logged in for the given number of months. Organizations of whitelisted users are never listed and the shortest period is <x id="INTERPOLATION" equiv-text="{{ minMonths }}"/> months.</source><target state="final">Vypíše organizace, do kterých se zadaný počet měsíců nepřihlásil žádný uživatel. Organizace uživatelů na seznamu výjimek se nevypisují nikdy a nejkratší doba je <x id="INTERPOLATION" equiv-text="{{ minMonths }}"/> měsíců.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.months" datatype="html">
+        <source>Months without a login</source><target state="final">Měsíců bez přihlášení</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.find" datatype="html">
+        <source>Find organizations</source><target state="final">Najít organizace</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.caption" datatype="html">
+        <source>Organizations without a login for <x id="INTERPOLATION" equiv-text="{{ listedMonths$ | async }}"/> months:</source><target state="final">Organizace bez přihlášení po dobu <x id="INTERPOLATION" equiv-text="{{ listedMonths$ | async }}"/> měsíců:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.header.projectCodes" datatype="html">
+        <source>Project codes</source><target state="final">Kódy projektů</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.header.lastLogin" datatype="html">
+        <source>Last login</source><target state="final">Poslední přihlášení</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.delete" datatype="html">
+        <source>Delete organization</source><target state="final">Smazat organizaci</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.empty" datatype="html">
+        <source>No organization is that long without a login.</source><target state="final">Žádná organizace není tak dlouho bez přihlášení.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.confirm" datatype="html">
+        <source>I understand that deleting removes the organizations with all their projects and data and cannot be undone.</source><target state="final">Rozumím, že smazáním se odstraní organizace se všemi projekty a daty a že to nelze vrátit zpět.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.deleteAll" datatype="html">
+        <source>Delete all listed organizations</source><target state="final">Smazat všechny vypsané organizace</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.fail" datatype="html">
+        <source>Could not load inactive organizations</source><target state="final">Neaktivní organizace se nepodařilo načíst</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.delete.message" datatype="html">
+        <source>Do you want to permanently delete organization <x id="code" equiv-text="organization.code"/> with all its projects and data? This cannot be undone.</source><target state="final">Chcete trvale smazat organizaci <x id="code" equiv-text="organization.code"/> se všemi jejími projekty a daty? Tuto akci nelze vrátit zpět.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.delete.title" datatype="html">
+        <source>Delete organization?</source><target state="final">Smazat organizaci?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.deleted" datatype="html">
+        <source>Organization <x id="code" equiv-text="organization.code"/> was deleted</source><target state="final">Organizace <x id="code" equiv-text="organization.code"/> byla smazána</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.deleteAll.message" datatype="html">
+        <source>Do you want to permanently delete all <x id="count" equiv-text="count"/> listed organizations with all their projects and data? This cannot be undone.</source><target state="final">Chcete trvale smazat všech <x id="count" equiv-text="count"/> vypsaných organizací se všemi jejich projekty a daty? Tuto akci nelze vrátit zpět.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.deleteAll.title" datatype="html">
+        <source>Delete all inactive organizations?</source><target state="final">Smazat všechny neaktivní organizace?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.deletedAll" datatype="html">
+        <source>Deleted organizations: <x id="count" equiv-text="deleted"/></source><target state="final">Smazáno organizací: <x id="count" equiv-text="deleted"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">102</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.cleanup.delete.fail" datatype="html">
+        <source>Could not delete the organization</source><target state="final">Organizaci se nepodařilo smazat</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">117</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.title" datatype="html">
+        <source>Migration of automation code</source><target state="final">Migrace kódu automatizací</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.description" datatype="html">
+        <source>Automations and functions saved before the blocks changed still call the old date, number and HTML helpers. The dry run goes through all organizations and projects and shows what would be rewritten, it changes nothing. Projects are then migrated one by one.</source><target state="final">Automatizace a funkce uložené před změnou bloků stále volají staré pomocné funkce pro data, čísla a HTML. Zkušební běh projde všechny organizace a projekty a ukáže, co by se přepsalo, nic nemění. Projekty se pak migrují jeden po druhém.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.dryRun" datatype="html">
+        <source>Run dry run</source><target state="final">Spustit zkušební běh</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.filter.placeholder" datatype="html">
+        <source>Filter by organization or project...</source><target state="final">Filtrovat podle organizace nebo projektu...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.summary.organizations" datatype="html">
+        <source>Organizations checked:</source><target state="final">Zkontrolovaných organizací:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.summary.projects" datatype="html">
+        <source>Projects checked:</source><target state="final">Zkontrolovaných projektů:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.summary.projectsWithChanges" datatype="html">
+        <source>Projects to migrate:</source><target state="final">Projektů k migraci:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.summary.changes" datatype="html">
+        <source>Changes:</source><target state="final">Změn:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.summary.legacyCallsLeft" datatype="html">
+        <source>Old calls that stay:</source><target state="final">Starých volání, která zůstanou:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.errors" datatype="html">
+        <source>Organizations and projects which could not be processed</source><target state="final">Organizace a projekty, které se nepodařilo zpracovat</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.project.toMigrate" datatype="html">
+        <source>To migrate:</source><target state="final">K migraci:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.project.problems" datatype="html">
+        <source>Problems:</source><target state="final">Problémů:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.project.organization" datatype="html">
+        <source>Open the organization in administration</source><target state="final">Otevřít organizaci v administraci</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.migrate" datatype="html">
+        <source>Migrate project</source><target state="final">Migrovat projekt</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.item.rule" datatype="html">
+        <source>Automation</source><target state="final">Automatizace</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.item.function" datatype="html">
+        <source>Function</source><target state="final">Funkce</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.wouldMigrate" datatype="html">
+        <source>Would be migrated</source><target state="final">Bude migrováno</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.migrated" datatype="html">
+        <source>Migrated</source><target state="final">Migrováno</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.conflict.title" datatype="html">
+        <source>The code changed during the migration, nothing was written. Run the migration again.</source><target state="final">Kód se během migrace změnil, nic nebylo zapsáno. Spusťte migraci znovu.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.conflict" datatype="html">
+        <source>Conflict</source><target state="final">Konflikt</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.invalid.title" datatype="html">
+        <source>The migrated code does not parse, nothing was written.</source><target state="final">Migrovaný kód nelze zpracovat, nic nebylo zapsáno.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.invalid" datatype="html">
+        <source>Invalid result</source><target state="final">Neplatný výsledek</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.notMigrated.title" datatype="html">
+        <source>Old calls the migration does not know. They keep working.</source><target state="final">Stará volání, která migrace nezná. Fungují dál.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.status.notMigrated" datatype="html">
+        <source>Not migrated</source><target state="final">Nemigrováno</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">86</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.before" datatype="html">
+        <source>Before</source><target state="final">Před</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">90</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.after" datatype="html">
+        <source>After</source><target state="final">Po</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.item.legacyCallsLeft" datatype="html">
+        <source>Old calls that stay and keep working:</source><target state="final">Stará volání, která zůstanou a fungují dál:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">99</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.empty" datatype="html">
+        <source>No automation or function uses the old calls.</source><target state="final">Žádná automatizace ani funkce nepoužívá stará volání.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.filter.empty" datatype="html">
+        <source>No project matches the filter.</source><target state="final">Filtru neodpovídá žádný projekt.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.html</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.dryRun.fail" datatype="html">
+        <source>The dry run failed</source><target state="final">Zkušební běh selhal</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.ts</context>
+          <context context-type="linenumber">84</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.migrate.message" datatype="html">
+        <source>Do you want to rewrite the stored code of <x id="count" equiv-text="project.toMigrate"/> automations and functions in project <x id="organization" equiv-text="project.organization"/>/<x id="project" equiv-text="project.project"/>? Review the changes first, the rewrite cannot be undone from here.</source><target state="final">Chcete přepsat uložený kód <x id="count" equiv-text="project.toMigrate"/> automatizací a funkcí v projektu <x id="organization" equiv-text="project.organization"/>/<x id="project" equiv-text="project.project"/>? Nejprve si změny projděte, přepsání odtud nelze vrátit zpět.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.migrate.title" datatype="html">
+        <source>Migrate project?</source><target state="final">Migrovat projekt?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.ts</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.migrated" datatype="html">
+        <source>Project <x id="project" equiv-text="project.project"/> migrated, changes: <x id="count" equiv-text="result.changes"/></source><target state="final">Projekt <x id="project" equiv-text="project.project"/> migrován, změn: <x id="count" equiv-text="result.changes"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.migration.migrate.fail" datatype="html">
+        <source>The migration of the project failed</source><target state="final">Migrace projektu selhala</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/migration/admin-migration.component.ts</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
       </trans-unit></body>
     </file>
 </xliff>

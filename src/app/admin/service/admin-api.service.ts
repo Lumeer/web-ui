@@ -41,6 +41,12 @@ import {
   LicenseDto,
 } from '../model/admin';
 import {
+  InactiveOrganization,
+  InactiveOrganizationDto,
+  MigrationReport,
+  convertInactiveOrganizationDtoToModel,
+} from '../model/admin-tools';
+import {
   convertAdminOrganizationDetailDtoToModel,
   convertAdminOrganizationDtoToModel,
   convertLicenseDtoToModel,
@@ -137,11 +143,55 @@ export class AdminApiService {
       .pipe(map(dto => OrganizationConverter.fromDto(dto)));
   }
 
+  /* cleanup of organizations without a recent login */
+
+  public getInactiveOrganizations(months: number): Observable<InactiveOrganization[]> {
+    return this.httpClient
+      .get<InactiveOrganizationDto[]>(`${this.restPrefix()}/userLogins/delete`, {
+        params: {monthsOld: String(months), descending: 'false'},
+      })
+      .pipe(map(dtos => (dtos || []).map(dto => convertInactiveOrganizationDtoToModel(dto))));
+  }
+
+  public deleteInactiveOrganizations(months: number): Observable<number> {
+    return this.httpClient.delete<number>(`${this.restPrefix()}/userLogins/delete`, {
+      params: {monthsOld: String(months)},
+    });
+  }
+
+  public deleteOrganization(organizationId: string): Observable<any> {
+    return this.httpClient.delete(`${this.restPrefix()}/organizations/${organizationId}`, {responseType: 'text'});
+  }
+
+  /* migration of stored automation code */
+
+  public migrationDryRun(organizationId?: string, projectId?: string): Observable<MigrationReport> {
+    const params: Record<string, string> = {};
+    if (organizationId) {
+      params.organizationId = organizationId;
+    }
+    if (organizationId && projectId) {
+      params.projectId = projectId;
+    }
+    return this.httpClient.get<MigrationReport>(`${this.restPrefix()}/automation-code-migration`, {params});
+  }
+
+  public migrateProject(organizationId: string, projectId: string): Observable<MigrationReport> {
+    return this.httpClient.post<MigrationReport>(
+      `${this.restPrefix()}/automation-code-migration/organizations/${organizationId}/projects/${projectId}`,
+      {}
+    );
+  }
+
   private organizationPrefix(organizationId: string): string {
     return `${this.apiPrefix()}/organizations/${organizationId}`;
   }
 
   private apiPrefix(): string {
-    return `${this.configurationService.getConfiguration().apiUrl}/rest/admin`;
+    return `${this.restPrefix()}/admin`;
+  }
+
+  private restPrefix(): string {
+    return `${this.configurationService.getConfiguration().apiUrl}/rest`;
   }
 }
