@@ -16,6 +16,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import {EMPTY, Observable, timer} from 'rxjs';
+import {catchError, switchMap, takeUntil, takeWhile} from 'rxjs/operators';
+
 /**
  * An organization without a recent login, as listed by the cleanup of the engine.
  */
@@ -56,6 +59,130 @@ export function convertInactiveOrganizationDtoToModel(dto: InactiveOrganizationD
 export function cleanupMonths(value: any): number {
   const months = Math.floor(Number(value));
   return isNaN(months) ? CLEANUP_DEFAULT_MONTHS : Math.max(months, CLEANUP_MIN_MONTHS);
+}
+
+export enum AdminJobState {
+  None = 'NONE',
+  Running = 'RUNNING',
+  Finished = 'FINISHED',
+  Failed = 'FAILED',
+  Interrupted = 'INTERRUPTED',
+}
+
+export enum AdminJobPhase {
+  FindingOrganizations = 'FINDING_ORGANIZATIONS',
+  DeletingOrganizations = 'DELETING_ORGANIZATIONS',
+  FindingOrphans = 'FINDING_ORPHANS',
+  RemovingOrphans = 'REMOVING_ORPHANS',
+}
+
+export enum OrphanKind {
+  Organization = 'ORGANIZATION',
+  Project = 'PROJECT',
+  TableData = 'TABLE_DATA',
+  LinkData = 'LINK_DATA',
+  Notifications = 'NOTIFICATIONS',
+  ScheduledActions = 'SCHEDULED_ACTIONS',
+  FileAttachments = 'FILE_ATTACHMENTS',
+}
+
+export interface AdminJobDto {
+  name: string;
+  state: AdminJobState;
+  phase?: AdminJobPhase;
+  dryRun?: boolean;
+  organizations?: number;
+  organizationsDeleted?: number;
+  orphans?: number;
+  orphansRemoved?: number;
+  failed?: number;
+  orphanKinds?: Record<string, number>;
+  startedAt?: number;
+  updatedAt?: number;
+  finishedAt?: number;
+  message?: string;
+}
+
+export interface AdminJob {
+  name: string;
+  state: AdminJobState;
+  phase?: AdminJobPhase;
+  dryRun: boolean;
+  organizations: number;
+  organizationsDeleted: number;
+  orphans: number;
+  orphansRemoved: number;
+  failed: number;
+  orphanKinds: Record<string, number>;
+  startedAt?: Date;
+  finishedAt?: Date;
+  message?: string;
+}
+
+export interface OrphanKindCount {
+  kind: OrphanKind;
+  count: number;
+}
+
+export const ADMIN_JOB_POLL_MILLIS = 3000;
+
+export function convertAdminJobDtoToModel(dto: AdminJobDto): AdminJob {
+  return {
+    name: dto.name,
+    state: dto.state || AdminJobState.None,
+    phase: dto.phase || undefined,
+    dryRun: !!dto.dryRun,
+    organizations: dto.organizations || 0,
+    organizationsDeleted: dto.organizationsDeleted || 0,
+    orphans: dto.orphans || 0,
+    orphansRemoved: dto.orphansRemoved || 0,
+    failed: dto.failed || 0,
+    orphanKinds: {...(dto.orphanKinds || {})},
+    startedAt: dto.startedAt ? new Date(dto.startedAt) : undefined,
+    finishedAt: dto.finishedAt ? new Date(dto.finishedAt) : undefined,
+    message: dto.message || undefined,
+  };
+}
+
+export function isAdminJobRunning(job: AdminJob): boolean {
+  return job?.state === AdminJobState.Running;
+}
+
+// percent done of the current phase, null while the job only searches and the total is not known
+export function adminJobProgress(job: AdminJob): number {
+  if (!isAdminJobRunning(job)) {
+    return null;
+  }
+  if (job.phase === AdminJobPhase.DeletingOrganizations) {
+    return percent(job.organizationsDeleted + job.failed, job.organizations);
+  }
+  if (job.phase === AdminJobPhase.RemovingOrphans) {
+    return percent(job.orphansRemoved, job.orphans);
+  }
+  return null;
+}
+
+function percent(done: number, total: number): number {
+  return total > 0 ? Math.min(100, Math.floor((100 * done) / total)) : 100;
+}
+
+// reads the job again and again until it stops running, the last value is the result
+export function pollAdminJob(
+  read: () => Observable<AdminJob>,
+  stop$: Observable<any>,
+  period = ADMIN_JOB_POLL_MILLIS
+): Observable<AdminJob> {
+  return timer(period, period).pipe(
+    // a failed read is skipped, the next one tries again
+    switchMap(() => read().pipe(catchError(() => EMPTY))),
+    takeWhile(job => isAdminJobRunning(job), true),
+    takeUntil(stop$)
+  );
+}
+
+// all kinds in a fixed order, also those the engine did not find
+export function orphanKindCounts(job: AdminJob): OrphanKindCount[] {
+  return Object.values(OrphanKind).map(kind => ({kind, count: job?.orphanKinds?.[kind] || 0}));
 }
 
 export enum MigrationStatus {

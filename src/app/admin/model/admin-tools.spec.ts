@@ -16,14 +16,26 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import {fakeAsync, tick} from '@angular/core/testing';
+
+import {Subject, of, throwError} from 'rxjs';
+
 import {
+  AdminJob,
+  AdminJobPhase,
+  AdminJobState,
   MigrationItem,
   MigrationStatus,
+  OrphanKind,
+  adminJobProgress,
   cleanupMonths,
+  convertAdminJobDtoToModel,
   convertInactiveOrganizationDtoToModel,
   groupMigrationItems,
   mergeMigratedProject,
   migrationItemTitle,
+  orphanKindCounts,
+  pollAdminJob,
 } from './admin-tools';
 
 describe('admin tools', () => {
@@ -67,6 +79,159 @@ describe('admin tools', () => {
       expect(organization.lastLogin).toBeUndefined();
       expect(organization.projectsCodes).toEqual([]);
     });
+  });
+
+  describe('jobs', () => {
+    function job(other?: Partial<AdminJob>): AdminJob {
+      return {
+        name: 'orphans',
+        state: AdminJobState.Running,
+        dryRun: false,
+        organizations: 0,
+        organizationsDeleted: 0,
+        orphans: 0,
+        orphansRemoved: 0,
+        failed: 0,
+        orphanKinds: {},
+        ...other,
+      };
+    }
+
+    it('should convert a job that has never run', () => {
+      const converted = convertAdminJobDtoToModel({name: 'orphans', state: AdminJobState.None});
+
+      expect(converted).toEqual({
+        name: 'orphans',
+        state: AdminJobState.None,
+        phase: undefined,
+        dryRun: false,
+        organizations: 0,
+        organizationsDeleted: 0,
+        orphans: 0,
+        orphansRemoved: 0,
+        failed: 0,
+        orphanKinds: {},
+        startedAt: undefined,
+        finishedAt: undefined,
+        message: undefined,
+      });
+    });
+
+    it('should convert a finished job', () => {
+      const converted = convertAdminJobDtoToModel({
+        name: 'organizationsCleanup',
+        state: AdminJobState.Finished,
+        phase: AdminJobPhase.RemovingOrphans,
+        dryRun: false,
+        organizations: 5000,
+        organizationsDeleted: 4998,
+        orphans: 120000,
+        orphansRemoved: 119999,
+        failed: 3,
+        orphanKinds: {TABLE_DATA: 100000, PROJECT: 20000},
+        startedAt: Date.UTC(2026, 10, 30, 10),
+        updatedAt: Date.UTC(2026, 10, 30, 11),
+        finishedAt: Date.UTC(2026, 10, 30, 11),
+      });
+
+      expect(converted.organizationsDeleted).toBe(4998);
+      expect(converted.orphanKinds).toEqual({TABLE_DATA: 100000, PROJECT: 20000});
+      expect(converted.startedAt.toISOString()).toBe('2026-11-30T10:00:00.000Z');
+      expect(converted.finishedAt.toISOString()).toBe('2026-11-30T11:00:00.000Z');
+    });
+
+    it('should know the progress only when the total is known', () => {
+      expect(adminJobProgress(job({phase: AdminJobPhase.FindingOrganizations}))).toBeNull();
+      expect(adminJobProgress(job({phase: AdminJobPhase.FindingOrphans}))).toBeNull();
+      expect(adminJobProgress(job({state: AdminJobState.Finished, phase: AdminJobPhase.RemovingOrphans}))).toBeNull();
+      expect(adminJobProgress(null)).toBeNull();
+    });
+
+    it('should count failed organizations as processed', () => {
+      const deleting = job({phase: AdminJobPhase.DeletingOrganizations, organizations: 200});
+
+      expect(adminJobProgress({...deleting, organizationsDeleted: 0})).toBe(0);
+      expect(adminJobProgress({...deleting, organizationsDeleted: 49, failed: 1})).toBe(25);
+      expect(adminJobProgress({...deleting, organizationsDeleted: 199})).toBe(99);
+      expect(adminJobProgress({...deleting, organizationsDeleted: 200})).toBe(100);
+    });
+
+    it('should show the progress of removing orphans', () => {
+      const removing = job({phase: AdminJobPhase.RemovingOrphans, orphans: 3});
+
+      expect(adminJobProgress({...removing, orphansRemoved: 1})).toBe(33);
+      expect(adminJobProgress({...removing, orphansRemoved: 5})).toBe(100);
+      expect(adminJobProgress({...removing, orphans: 0})).toBe(100);
+    });
+
+    it('should list all kinds of orphans in a fixed order', () => {
+      const counts = orphanKindCounts(job({orphanKinds: {LINK_DATA: 2, ORGANIZATION: 7, UNKNOWN: 1}}));
+
+      expect(counts.map(count => count.kind)).toEqual([
+        OrphanKind.Organization,
+        OrphanKind.Project,
+        OrphanKind.TableData,
+        OrphanKind.LinkData,
+        OrphanKind.Notifications,
+        OrphanKind.ScheduledActions,
+        OrphanKind.FileAttachments,
+      ]);
+      expect(counts.map(count => count.count)).toEqual([7, 0, 0, 2, 0, 0, 0]);
+      expect(orphanKindCounts(null).every(count => count.count === 0)).toBe(true);
+    });
+
+    it('should read the job until it stops running', fakeAsync(() => {
+      const states = [AdminJobState.Running, AdminJobState.Running, AdminJobState.Finished, AdminJobState.Finished];
+      let reads = 0;
+      const seen: AdminJobState[] = [];
+      let completed = false;
+
+      pollAdminJob(() => of(job({state: states[reads++]})), new Subject(), 1000).subscribe({
+        next: read => seen.push(read.state),
+        complete: () => (completed = true),
+      });
+
+      expect(reads).toBe(0);
+      tick(3500);
+
+      expect(seen).toEqual([AdminJobState.Running, AdminJobState.Running, AdminJobState.Finished]);
+      expect(completed).toBe(true);
+      tick(5000);
+      expect(reads).toBe(3);
+    }));
+
+    it('should keep reading after a failed read', fakeAsync(() => {
+      let reads = 0;
+      const seen: AdminJobState[] = [];
+
+      pollAdminJob(
+        () => (reads++ === 0 ? throwError(() => new Error('offline')) : of(job({state: AdminJobState.Failed}))),
+        new Subject(),
+        1000
+      ).subscribe(read => seen.push(read.state));
+      tick(2500);
+
+      expect(seen).toEqual([AdminJobState.Failed]);
+    }));
+
+    it('should stop reading when the page is left', fakeAsync(() => {
+      const stop$ = new Subject<void>();
+      let reads = 0;
+
+      pollAdminJob(
+        () => {
+          reads++;
+          return of(job());
+        },
+        stop$,
+        1000
+      ).subscribe();
+      tick(2500);
+      stop$.next();
+      tick(5000);
+
+      expect(reads).toBe(2);
+    }));
   });
 
   describe('migration', () => {

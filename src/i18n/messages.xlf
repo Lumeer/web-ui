@@ -13812,6 +13812,227 @@
           <context context-type="linenumber">128</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="admin.cleanup.background" datatype="html">
+        <source>The deletion runs on the server in background and removes also the data the organizations leave behind.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.start.fail" datatype="html">
+        <source>The job could not be started. Another administration job may be running.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/cleanup/admin-cleanup.component.ts</context>
+          <context context-type="linenumber">141</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.ts</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.title" datatype="html">
+        <source>Orphaned data</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.description" datatype="html">
+        <source>Deleted organizations, projects, tables and link types can leave data and uploaded files behind. The search goes through the whole database on the server and changes nothing. Data of anything created within the last day is never listed.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.find" datatype="html">
+        <source>Find orphaned data</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.caption.found" datatype="html">
+        <source>Orphaned items found:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.caption.removed" datatype="html">
+        <source>Orphaned items found in the last removal:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.header.kind" datatype="html">
+        <source>What was left behind</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.header.count" datatype="html">
+        <source>Count</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.organization" datatype="html">
+        <source>Database collections of deleted organizations</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.project" datatype="html">
+        <source>Database collections of deleted projects</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.tableData" datatype="html">
+        <source>Database collections with records of deleted tables</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.linkData" datatype="html">
+        <source>Database collections with links of deleted link types</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.notifications" datatype="html">
+        <source>Notifications about deleted organizations</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.scheduledActions" datatype="html">
+        <source>Scheduled notifications in deleted organizations</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.kind.fileAttachments" datatype="html">
+        <source>Uploaded files of deleted projects</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.confirm" datatype="html">
+        <source>I understand that the orphaned data is removed permanently and cannot be restored.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.remove" datatype="html">
+        <source>Remove orphaned data</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.html</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.remove.message" datatype="html">
+        <source>Do you want to permanently remove all orphaned data? The search runs again and everything it finds is removed. This cannot be undone.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.ts</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.orphans.remove.title" datatype="html">
+        <source>Remove orphaned data?</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/orphans/admin-orphans.component.ts</context>
+          <context context-type="linenumber">90</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.phase.findingOrganizations" datatype="html">
+        <source>Looking for organizations without a login…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.phase.deletingOrganizations" datatype="html">
+        <source>Deleting organizations: <x id="INTERPOLATION" equiv-text="{{ job.organizationsDeleted }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ job.organizations }}"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.phase.findingOrphans" datatype="html">
+        <source>Looking for orphaned data…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.phase.removingOrphans" datatype="html">
+        <source>Removing orphaned data: <x id="INTERPOLATION" equiv-text="{{ job.orphansRemoved }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ job.orphans }}"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.background" datatype="html">
+        <source>The job runs on the server. You can leave this page and come back later.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.failed" datatype="html">
+        <source>The job failed:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.interrupted" datatype="html">
+        <source>The job stopped reporting its progress, most likely the server was restarted. Start it again to finish the work.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.finished" datatype="html">
+        <source>Last run finished:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.finished.organizations" datatype="html">
+        <source>organizations deleted:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.finished.orphans" datatype="html">
+        <source>orphaned items removed:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.job.finished.failed" datatype="html">
+        <source>failed:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

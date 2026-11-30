@@ -16,12 +16,21 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnDestroy, OnInit} from '@angular/core';
 
-import {BehaviorSubject} from 'rxjs';
+import {BehaviorSubject, Subject} from 'rxjs';
 
 import {NotificationService} from '../../core/notifications/notification.service';
-import {CLEANUP_DEFAULT_MONTHS, CLEANUP_MIN_MONTHS, InactiveOrganization, cleanupMonths} from '../model/admin-tools';
+import {
+  AdminJob,
+  AdminJobState,
+  CLEANUP_DEFAULT_MONTHS,
+  CLEANUP_MIN_MONTHS,
+  InactiveOrganization,
+  cleanupMonths,
+  isAdminJobRunning,
+  pollAdminJob,
+} from '../model/admin-tools';
 import {AdminApiService} from '../service/admin-api.service';
 
 @Component({
@@ -30,8 +39,9 @@ import {AdminApiService} from '../service/admin-api.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class AdminCleanupComponent {
+export class AdminCleanupComponent implements OnInit, OnDestroy {
   public readonly minMonths = CLEANUP_MIN_MONTHS;
+  public readonly state = AdminJobState;
 
   public months = CLEANUP_DEFAULT_MONTHS;
   public confirmed = false;
@@ -41,11 +51,33 @@ export class AdminCleanupComponent {
   // months the list was loaded for, deleting all uses the same value
   public listedMonths$ = new BehaviorSubject<number>(null);
   public loading$ = new BehaviorSubject<boolean>(false);
+  // deletion of all listed organizations, it runs in the engine in background
+  public job$ = new BehaviorSubject<AdminJob>(null);
+
+  private destroy$ = new Subject<void>();
 
   constructor(
     private api: AdminApiService,
     private notificationService: NotificationService
   ) {}
+
+  public ngOnInit() {
+    this.api.getOrganizationsCleanup().subscribe({
+      next: job => {
+        this.job$.next(job);
+        if (isAdminJobRunning(job)) {
+          this.watch();
+        }
+      },
+      // the state is only informative here, starting the deletion reports its own errors
+      error: () => this.job$.next(null),
+    });
+  }
+
+  public ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
   public onFind() {
     const months = cleanupMonths(this.months);
@@ -96,15 +128,35 @@ export class AdminCleanupComponent {
     const title = $localize`:@@admin.cleanup.deleteAll.title:Delete all inactive organizations?`;
     this.notificationService.confirmYesOrNo(message, title, 'danger', () => {
       this.loading$.next(true);
-      this.api.deleteInactiveOrganizations(months).subscribe({
-        next: deleted => {
-          this.notificationService.success(
-            $localize`:@@admin.cleanup.deletedAll:Deleted organizations: ${deleted}:count:`
-          );
-          this.onFind();
+      this.confirmed = false;
+      this.api.startOrganizationsCleanup(months).subscribe({
+        next: job => {
+          this.loading$.next(false);
+          this.job$.next(job);
+          this.watch();
         },
-        error: () => this.onDeleteError(),
+        error: () => {
+          this.loading$.next(false);
+          this.notificationService.error(
+            $localize`:@@admin.job.start.fail:The job could not be started. Another administration job may be running.`
+          );
+        },
       });
+    });
+  }
+
+  private watch() {
+    pollAdminJob(() => this.api.getOrganizationsCleanup(), this.destroy$).subscribe(job => {
+      this.job$.next(job);
+      if (job.state === AdminJobState.Finished) {
+        this.notificationService.success(
+          $localize`:@@admin.cleanup.deletedAll:Deleted organizations: ${job.organizationsDeleted}:count:`
+        );
+        // the list shows what is left, nothing when everything went well
+        if (this.listedMonths$.getValue()) {
+          this.onFind();
+        }
+      }
     });
   }
 

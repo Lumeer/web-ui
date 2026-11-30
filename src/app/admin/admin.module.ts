@@ -35,7 +35,9 @@ import {AdminLicenseModalComponent} from './organization/licenses/modal/admin-li
 import {AdminLimitsComponent} from './organization/limits/admin-limits.component';
 import {AdminUsersComponent} from './organization/users/admin-users.component';
 import {AdminOrganizationsComponent} from './organizations/admin-organizations.component';
+import {AdminOrphansComponent} from './orphans/admin-orphans.component';
 import {AdminApiService} from './service/admin-api.service';
+import {AdminJobStatusComponent} from './shared/admin-job-status.component';
 import {AdminLimitDefaultPipe, AdminLimitNamePipe, AdminLimitValuePipe} from './shared/admin-limit.pipes';
 import {AdminPlanBadgeComponent} from './shared/admin-plan-badge.component';
 
@@ -56,6 +58,8 @@ import {AdminPlanBadgeComponent} from './shared/admin-plan-badge.component';
   declarations: [
     AdminComponent,
     AdminCleanupComponent,
+    AdminOrphansComponent,
+    AdminJobStatusComponent,
     AdminMigrationComponent,
     AdminOrganizationsComponent,
     AdminOrganizationComponent,
