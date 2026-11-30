@@ -1,0 +1,32 @@
+<ng-container *ngIf="job && job.state !== state.None">
+  <div class="mt-3 job-running" *ngIf="job.state === state.Running">
+    <div class="d-flex flex-row align-items-center mb-1">
+      <i class="fas fa-spinner fa-spin me-2 text-secondary" aria-hidden="true"></i>
+      <span class="job-phase" [ngSwitch]="job.phase">
+        <span *ngSwitchCase="phase.FindingOrganizations" i18n="@@admin.job.phase.findingOrganizations">Looking for organizations without a login…</span>
+        <span *ngSwitchCase="phase.DeletingOrganizations" i18n="@@admin.job.phase.deletingOrganizations">Deleting organizations: {{ job.organizationsDeleted }} of {{ job.organizations }}</span>
+        <span *ngSwitchCase="phase.FindingOrphans" i18n="@@admin.job.phase.findingOrphans">Looking for orphaned data…</span>
+        <span *ngSwitchCase="phase.RemovingOrphans" i18n="@@admin.job.phase.removingOrphans">Removing orphaned data: {{ job.orphansRemoved }} of {{ job.orphans }}</span>
+      </span>
+    </div>
+    <div class="progress" *ngIf="progress !== null">
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           [attr.aria-valuenow]="progress" [style.width.%]="progress">{{ progress }} %</div>
+    </div>
+    <div class="small text-secondary mt-1" i18n="@@admin.job.background">The job runs on the server. You can leave this page and come back later.</div>
+  </div>
+
+  <div class="alert alert-danger mt-3 job-failed" role="alert" *ngIf="job.state === state.Failed">
+    <span i18n="@@admin.job.failed">The job failed:</span>&nbsp;{{ job.message }}
+  </div>
+
+  <div class="alert alert-warning mt-3 job-interrupted" role="alert" *ngIf="job.state === state.Interrupted"
+       i18n="@@admin.job.interrupted">The job stopped reporting its progress, most likely the server was restarted. Start it again to finish the work.</div>
+
+  <div class="small text-secondary mt-3 job-finished" *ngIf="job.state === state.Finished">
+    <span i18n="@@admin.job.finished">Last run finished:</span>&nbsp;{{ job.finishedAt | date:'medium' }}<ng-container *ngIf="job.organizations">,
+    <span i18n="@@admin.job.finished.organizations">organizations deleted:</span>&nbsp;<span class="job-organizations">{{ job.organizationsDeleted }}</span></ng-container><ng-container *ngIf="!job.dryRun">,
+    <span i18n="@@admin.job.finished.orphans">orphaned items removed:</span>&nbsp;<span class="job-orphans">{{ job.orphansRemoved }}</span></ng-container><ng-container *ngIf="job.failed">,
+    <span class="text-danger"><span i18n="@@admin.job.finished.failed">failed:</span>&nbsp;{{ job.failed }}</span></ng-container>
+  </div>
+</ng-container>

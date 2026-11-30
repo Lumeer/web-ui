@@ -41,9 +41,12 @@ import {
   LicenseDto,
 } from '../model/admin';
 import {
+  AdminJob,
+  AdminJobDto,
   InactiveOrganization,
   InactiveOrganizationDto,
   MigrationReport,
+  convertAdminJobDtoToModel,
   convertInactiveOrganizationDtoToModel,
 } from '../model/admin-tools';
 import {
@@ -153,10 +156,31 @@ export class AdminApiService {
       .pipe(map(dtos => (dtos || []).map(dto => convertInactiveOrganizationDtoToModel(dto))));
   }
 
-  public deleteInactiveOrganizations(months: number): Observable<number> {
-    return this.httpClient.delete<number>(`${this.restPrefix()}/userLogins/delete`, {
-      params: {monthsOld: String(months)},
-    });
+  // the deletion runs in the engine in background, its progress is read with getOrganizationsCleanup
+  public startOrganizationsCleanup(months: number): Observable<AdminJob> {
+    return this.httpClient
+      .post<AdminJobDto>(`${this.apiPrefix()}/cleanup/organizations`, {}, {params: {monthsOld: String(months)}})
+      .pipe(map(dto => convertAdminJobDtoToModel(dto)));
+  }
+
+  public getOrganizationsCleanup(): Observable<AdminJob> {
+    return this.httpClient
+      .get<AdminJobDto>(`${this.apiPrefix()}/cleanup/organizations`)
+      .pipe(map(dto => convertAdminJobDtoToModel(dto)));
+  }
+
+  /* data left behind by deleted organizations, projects, tables and link types */
+
+  public startOrphans(remove: boolean): Observable<AdminJob> {
+    return this.httpClient
+      .post<AdminJobDto>(`${this.apiPrefix()}/cleanup/orphans`, {}, {params: {remove: String(remove)}})
+      .pipe(map(dto => convertAdminJobDtoToModel(dto)));
+  }
+
+  public getOrphans(): Observable<AdminJob> {
+    return this.httpClient
+      .get<AdminJobDto>(`${this.apiPrefix()}/cleanup/orphans`)
+      .pipe(map(dto => convertAdminJobDtoToModel(dto)));
   }
 
   public deleteOrganization(organizationId: string): Observable<any> {

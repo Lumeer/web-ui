@@ -8,11 +8,14 @@
       <input class="form-control form-control-sm" type="number" step="1" id="cleanupMonths" name="months"
              [min]="minMonths" [(ngModel)]="months"/>
     </div>
-    <button type="submit" class="btn btn-sm btn-primary find-inactive" [disabled]="loading$ | async">
+    <button type="submit" class="btn btn-sm btn-primary find-inactive"
+            [disabled]="(loading$ | async) || (job$ | async)?.state === state.Running">
       <i class="fas fa-search me-1" aria-hidden="true"></i><span i18n="@@admin.cleanup.find">Find organizations</span>
     </button>
     <i class="fas fa-spinner fa-spin ms-3 mb-2 text-secondary" *ngIf="loading$ | async" aria-hidden="true"></i>
   </form>
+
+  <admin-job-status [job]="job$ | async"></admin-job-status>
 
   <ng-container *ngIf="organizations$ | async as organizations">
     <div class="table-responsive mt-4">
@@ -45,7 +48,7 @@
             <td class="align-middle text-end">
               <button type="button" class="btn btn-sm btn-outline-danger delete-organization"
                       title="Delete organization" i18n-title="@@admin.cleanup.delete"
-                      [disabled]="loading$ | async"
+                      [disabled]="(loading$ | async) || (job$ | async)?.state === state.Running"
                       (click)="onDelete(organization)">
                 <i class="far fa-trash-alt" aria-hidden="true"></i>
               </button>
@@ -62,12 +65,15 @@
       <div class="form-check flex-grow-1 me-3">
         <input class="form-check-input" type="checkbox" id="cleanupConfirm" [(ngModel)]="confirmed">
         <label class="form-check-label" for="cleanupConfirm" i18n="@@admin.cleanup.confirm">I understand that deleting removes the organizations with all their projects and data and cannot be undone.</label>
+        <div class="small" i18n="@@admin.cleanup.background">The deletion runs on the server in background and removes also the data the organizations leave behind.</div>
       </div>
       <button type="button" class="btn btn-sm btn-danger delete-all"
-              [disabled]="!confirmed || (loading$ | async)"
+              [disabled]="!confirmed || (loading$ | async) || (job$ | async)?.state === state.Running"
               (click)="onDeleteAll()">
         <i class="far fa-trash-alt me-1" aria-hidden="true"></i><span i18n="@@admin.cleanup.deleteAll">Delete all listed organizations</span>
       </button>
     </div>
   </ng-container>
 </div>
+
+<admin-orphans></admin-orphans>
