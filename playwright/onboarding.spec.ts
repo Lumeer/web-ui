@@ -39,6 +39,7 @@ import {expect, test} from '@playwright/test';
 import dotenv from 'dotenv';
 
 import {loginApiCall} from './utils/apiCalls';
+import {verifyUserEmail} from './utils/auth0';
 
 dotenv.config();
 
@@ -104,11 +105,7 @@ test('On boarding path', async ({page, request}) => {
 
   const parsed_body = JSON.parse(await loginReponse.text());
 
-  await request.post('http://localhost:8080/lumeer-engine/rest/users/current/emailVerified', {
-    headers: {
-      Authorization: `Bearer ${parsed_body['accessToken']}`,
-    },
-  });
+  await verifyUserEmail(request, parsed_body['accessToken']);
 
   await page.waitForTimeout(10000);
 
