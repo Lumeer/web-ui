@@ -40,6 +40,7 @@ import {AdminApiService} from './service/admin-api.service';
 import {AdminJobStatusComponent} from './shared/admin-job-status.component';
 import {AdminLimitDefaultPipe, AdminLimitNamePipe, AdminLimitValuePipe} from './shared/admin-limit.pipes';
 import {AdminPlanBadgeComponent} from './shared/admin-plan-badge.component';
+import {AdminUserCleanupComponent} from './user-cleanup/admin-user-cleanup.component';
 
 /**
  * Administration of all organizations for the users listed in admin_user_emails of the engine. Loaded lazily.
@@ -59,6 +60,7 @@ import {AdminPlanBadgeComponent} from './shared/admin-plan-badge.component';
     AdminComponent,
     AdminCleanupComponent,
     AdminOrphansComponent,
+    AdminUserCleanupComponent,
     AdminJobStatusComponent,
     AdminMigrationComponent,
     AdminOrganizationsComponent,

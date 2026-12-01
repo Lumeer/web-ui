@@ -7,6 +7,9 @@
         <span *ngSwitchCase="phase.DeletingOrganizations" i18n="@@admin.job.phase.deletingOrganizations">Deleting organizations: {{ job.organizationsDeleted }} of {{ job.organizations }}</span>
         <span *ngSwitchCase="phase.FindingOrphans" i18n="@@admin.job.phase.findingOrphans">Looking for orphaned data…</span>
         <span *ngSwitchCase="phase.RemovingOrphans" i18n="@@admin.job.phase.removingOrphans">Removing orphaned data: {{ job.orphansRemoved }} of {{ job.orphans }}</span>
+        <span *ngSwitchCase="phase.RemovingMissingOrganizations" i18n="@@admin.job.phase.removingMissingOrganizations">Removing deleted organizations from the users…</span>
+        <span *ngSwitchCase="phase.FindingUsers" i18n="@@admin.job.phase.findingUsers">Looking for users without an organization…</span>
+        <span *ngSwitchCase="phase.DeletingUsers" i18n="@@admin.job.phase.deletingUsers">Deleting users: {{ job.usersDeleted }} of {{ job.userCandidates }}</span>
       </span>
     </div>
     <div class="progress" *ngIf="progress !== null">
@@ -25,8 +28,9 @@
 
   <div class="small text-secondary mt-3 job-finished" *ngIf="job.state === state.Finished">
     <span i18n="@@admin.job.finished">Last run finished:</span>&nbsp;{{ job.finishedAt | date:'medium' }}<ng-container *ngIf="job.organizations">,
-    <span i18n="@@admin.job.finished.organizations">organizations deleted:</span>&nbsp;<span class="job-organizations">{{ job.organizationsDeleted }}</span></ng-container><ng-container *ngIf="!job.dryRun">,
-    <span i18n="@@admin.job.finished.orphans">orphaned items removed:</span>&nbsp;<span class="job-orphans">{{ job.orphansRemoved }}</span></ng-container><ng-container *ngIf="job.failed">,
+    <span i18n="@@admin.job.finished.organizations">organizations deleted:</span>&nbsp;<span class="job-organizations">{{ job.organizationsDeleted }}</span></ng-container><ng-container *ngIf="!job.dryRun && !usersCleanup">,
+    <span i18n="@@admin.job.finished.orphans">orphaned items removed:</span>&nbsp;<span class="job-orphans">{{ job.orphansRemoved }}</span></ng-container><ng-container *ngIf="usersCleanup">,
+    <span i18n="@@admin.job.finished.users">users deleted:</span>&nbsp;<span class="job-users">{{ job.usersDeleted }}</span></ng-container><ng-container *ngIf="job.failed">,
     <span class="text-danger"><span i18n="@@admin.job.finished.failed">failed:</span>&nbsp;{{ job.failed }}</span></ng-container>
   </div>
 </ng-container>
