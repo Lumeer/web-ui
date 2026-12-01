@@ -1,7 +1,8 @@
-@import 'src/styles/variables';
+@use 'sass:color';
+@use 'src/styles/variables' as *;
 
 .views-folder.active {
-  background: lighten($success, 60%);
+  background: color.adjust($success, $lightness: 60%);
   box-shadow: $shadow-default;
 }
 

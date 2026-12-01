@@ -1,3 +1,4 @@
+@use 'sass:color';
 @import '../variables';
 
 .ql-bubble .ql-tooltip-editor input[type='text'] {
@@ -49,7 +50,7 @@ span[data-denotation-char='@'] {
   height: 1.5rem;
   width: 4rem;
   border-radius: $border-radius-large;
-  background-color: lighten($success, 60%);
+  background-color: color.adjust($success, $lightness: 60%);
   padding: 3px 0;
   margin-right: 2px;
   user-select: all;

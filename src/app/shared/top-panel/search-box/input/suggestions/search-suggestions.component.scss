@@ -1,4 +1,4 @@
-@import '../../../../../../styles/variables';
+@use '../../../../../../styles/variables' as *;
 
 .suggestions {
   min-width: 300px;

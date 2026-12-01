@@ -1,3 +1,4 @@
+@use 'sass:color';
 @import 'styles/variables';
 @import 'styles/bootstrap_var';
 @import 'bootstrap/scss/bootstrap';
@@ -170,7 +171,7 @@ ul {
 }
 
 .bg-danger-light {
-  background-color: lighten($danger, 30%);
+  background-color: color.adjust($danger, $lightness: 30%);
 }
 
 .bg-transparent {

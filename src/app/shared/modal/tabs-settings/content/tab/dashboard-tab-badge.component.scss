@@ -1,4 +1,4 @@
-@import '../../../../../../styles/variables';
+@use '../../../../../../styles/variables' as *;
 
 .tab-badge {
   border-radius: $border-radius-base;

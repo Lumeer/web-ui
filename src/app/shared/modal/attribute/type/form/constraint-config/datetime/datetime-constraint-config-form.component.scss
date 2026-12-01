@@ -1,5 +1,4 @@
-@import 'src/styles/variables';
-@import 'src/styles/bootstrap_var';
+@use 'src/styles/bootstrap_var' as *;
 
 i.help {
   line-height: 2.25rem;

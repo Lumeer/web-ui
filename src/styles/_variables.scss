@@ -1,5 +1,6 @@
 // Lumeer 4.1.1
 // Bootswatch
+@use 'sass:color';
 
 //
 // Color system
@@ -38,19 +39,19 @@ $light: $gray-200 !default;
 $text-light: $gray-400 !default;
 $dark: $gray-700 !default;
 
-$success-light: lighten($success, 50%);
+$success-light: color.adjust($success, $lightness: 50%);
 
 $body-color: $primary;
 
-$primary-hover: lighten($primary, 15%);
-$secondary-hover: darken($secondary, 15%);
-$success-hover: darken($success, 15%);
-$info-hover: darken($info, 15%);
-$warning-hover: darken($warning, 15%);
-$danger-hover: darken($danger, 15%);
-$danger-light: lighten($danger, 30%);
-$light-hover: darken($light, 15%);
-$dark-hover: darken($dark, 15%);
+$primary-hover: color.adjust($primary, $lightness: 15%);
+$secondary-hover: color.adjust($secondary, $lightness: -15%);
+$success-hover: color.adjust($success, $lightness: -15%);
+$info-hover: color.adjust($info, $lightness: -15%);
+$warning-hover: color.adjust($warning, $lightness: -15%);
+$danger-hover: color.adjust($danger, $lightness: -15%);
+$danger-light: color.adjust($danger, $lightness: 30%);
+$light-hover: color.adjust($light, $lightness: -15%);
+$dark-hover: color.adjust($dark, $lightness: -15%);
 
 $table-border-color: $gray-200;
 $table-min-row-height: 34px;

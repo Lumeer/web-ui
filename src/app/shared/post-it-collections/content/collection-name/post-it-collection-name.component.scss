@@ -1,5 +1,4 @@
-@import '../../../../../styles/variables';
-@import '../../../../../styles/bootstrap_var';
+@use '../../../../../styles/bootstrap_var' as *;
 
 :host {
   display: block;

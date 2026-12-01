@@ -1,4 +1,5 @@
-@import 'src/styles/variables';
+@use 'sass:color';
+@use 'src/styles/variables' as *;
 
 .comment-item {
   border-bottom: 1px dotted #ecf0f1;
@@ -13,7 +14,7 @@
     'edit edit edit';
 
   &:hover:not(.editing) {
-    background: lighten($success, 60%);
+    background: color.adjust($success, $lightness: 60%);
   }
 }
 

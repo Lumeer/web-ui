@@ -1,4 +1,4 @@
-@import 'src/styles/bootstrap_var';
+@use 'src/styles/bootstrap_var' as *;
 
 .data-input-preview {
   line-height: 1.4rem;

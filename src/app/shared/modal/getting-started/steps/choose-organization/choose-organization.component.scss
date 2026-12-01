@@ -1,5 +1,5 @@
-@import 'src/styles/variables';
-@import 'src/styles/bootstrap_var';
+@use 'sass:color';
+@use 'src/styles/bootstrap_var' as *;
 
 .template {
   display: grid;
@@ -32,7 +32,7 @@
 
 .card-selected {
   position: relative;
-  background: lighten($success, 60%);
+  background: color.adjust($success, $lightness: 60%);
   box-shadow: $shadow-default;
 
   .indicator {

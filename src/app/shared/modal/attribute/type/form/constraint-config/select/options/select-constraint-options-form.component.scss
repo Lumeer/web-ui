@@ -1,4 +1,4 @@
-@import 'src/styles/variables';
+@use 'src/styles/variables' as *;
 
 .cdk-drag-preview {
   z-index: 1100 !important; // otherwise shown under modal
