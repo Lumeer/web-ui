@@ -1,4 +1,4 @@
-@import 'src/styles/variables';
+@use 'src/styles/variables' as *;
 
 $height: 2rem;
 $width: 1rem;

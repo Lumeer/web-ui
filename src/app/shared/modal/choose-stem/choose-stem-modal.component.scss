@@ -1,8 +1,9 @@
-@import '../../../../styles/variables';
+@use 'sass:color';
+@use '../../../../styles/variables' as *;
 
 .card {
   &.active {
-    background: lighten($success, 60%);
+    background: color.adjust($success, $lightness: 60%);
     box-shadow: $shadow-default;
   }
 }

@@ -1,4 +1,4 @@
-@import '../../../../../../styles/variables';
+@use '../../../../../../styles/variables' as *;
 
 :host::ng-deep {
   .row-hover-button {

@@ -1,5 +1,6 @@
 // Lumeer 4.1.1
 // Bootswatch
+@use 'sass:color';
 
 // Variables ===================================================================
 
@@ -306,7 +307,7 @@ body {
       &,
       > th,
       > td {
-        background-color: darken($success, 5%);
+        background-color: color.adjust($success, $lightness: -5%);
       }
     }
 
@@ -314,7 +315,7 @@ body {
       &,
       > th,
       > td {
-        background-color: darken($info, 5%);
+        background-color: color.adjust($info, $lightness: -5%);
       }
     }
 
@@ -322,7 +323,7 @@ body {
       &,
       > th,
       > td {
-        background-color: darken($danger, 5%);
+        background-color: color.adjust($danger, $lightness: -5%);
       }
     }
 
@@ -330,7 +331,7 @@ body {
       &,
       > th,
       > td {
-        background-color: darken($warning, 5%);
+        background-color: color.adjust($warning, $lightness: -5%);
       }
     }
   }
@@ -727,7 +728,7 @@ ul.nav-tabs {
   }
 
   input:disabled:checked + .slider:not(.indeterminate) {
-    background-color: darken($success, 20%);
+    background-color: color.adjust($success, $lightness: -20%);
   }
 
   input:checked + .slider:before {

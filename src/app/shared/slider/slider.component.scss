@@ -1,6 +1,7 @@
+@use 'sass:color';
 @use 'sass:math';
 
-@import '../../../styles/variables';
+@use '../../../styles/variables' as *;
 
 $thumb-color: $primary !default;
 $thumb-radius: 100% !default;
@@ -26,7 +27,7 @@ $track-shadow-color: $dark !default;
 @mixin shadow($shadow-size, $shadow-blur, $shadow-color) {
   box-shadow:
     $shadow-size $shadow-size $shadow-blur $shadow-color,
-    0 0 $shadow-size lighten($shadow-color, 5%);
+    0 0 $shadow-size color.adjust($shadow-color, $lightness: 5%);
 }
 
 @mixin track {

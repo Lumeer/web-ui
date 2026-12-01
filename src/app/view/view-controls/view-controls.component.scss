@@ -1,5 +1,4 @@
-@import '../../../styles/variables';
-@import 'src/styles/bootstrap_var';
+@use '../../../styles/variables_bootstrap' as *;
 
 .view-controls-grid {
   display: grid;

@@ -1,5 +1,4 @@
-@import 'src/styles/variables';
-@import 'src/styles/bootstrap_var';
+@use 'src/styles/variables_bootstrap' as *;
 
 .wrapper {
   position: fixed;
