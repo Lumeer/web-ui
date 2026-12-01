@@ -16,6 +16,11 @@
   background-color: $success !important;
 }
 
+// Bootstrap has its own .toast-container rule with position: absolute, which would make toasts scroll away with the page
+.toast-container {
+  position: fixed;
+}
+
 .toast-container.toast-top-center {
   width: 100%;
 }
