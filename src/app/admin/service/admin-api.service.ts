@@ -50,6 +50,14 @@ import {
   convertInactiveOrganizationDtoToModel,
 } from '../model/admin-tools';
 import {
+  LeftoverIdentity,
+  LeftoverIdentityDto,
+  UserCleanupPreview,
+  UserCleanupPreviewDto,
+  convertLeftoverIdentityDtoToModel,
+  convertUserCleanupPreviewDtoToModel,
+} from '../model/admin-user-cleanup';
+import {
   convertAdminOrganizationDetailDtoToModel,
   convertAdminOrganizationDtoToModel,
   convertLicenseDtoToModel,
@@ -181,6 +189,43 @@ export class AdminApiService {
     return this.httpClient
       .get<AdminJobDto>(`${this.apiPrefix()}/cleanup/orphans`)
       .pipe(map(dto => convertAdminJobDtoToModel(dto)));
+  }
+
+  /* users without an organization and their Auth0 identities */
+
+  // changes nothing, the engine answers 400 with a message when the data cannot be trusted
+  public getUsersCleanupPreview(months: number): Observable<UserCleanupPreview> {
+    return this.httpClient
+      .get<UserCleanupPreviewDto>(`${this.apiPrefix()}/cleanup/users/preview`, {params: {monthsOld: String(months)}})
+      .pipe(map(dto => convertUserCleanupPreviewDtoToModel(dto)));
+  }
+
+  // the engine answers 400 with a message when Auth0 is not ready or another job is running
+  public startUsersCleanup(months: number): Observable<AdminJob> {
+    return this.httpClient
+      .post<AdminJobDto>(`${this.apiPrefix()}/cleanup/users`, {}, {params: {monthsOld: String(months)}})
+      .pipe(map(dto => convertAdminJobDtoToModel(dto)));
+  }
+
+  public getUsersCleanup(): Observable<AdminJob> {
+    return this.httpClient
+      .get<AdminJobDto>(`${this.apiPrefix()}/cleanup/users`)
+      .pipe(map(dto => convertAdminJobDtoToModel(dto)));
+  }
+
+  // Auth0 identities of deleted users which were not removed from Auth0, the oldest first
+  public getLeftoverIdentities(): Observable<LeftoverIdentity[]> {
+    return this.httpClient
+      .get<LeftoverIdentityDto[]>(`${this.apiPrefix()}/cleanup/users/identities`)
+      .pipe(map(dtos => (dtos || []).map(dto => convertLeftoverIdentityDtoToModel(dto))));
+  }
+
+  // removes only the entry of the list, nothing in Auth0
+  public removeLeftoverIdentity(authId: string): Observable<any> {
+    return this.httpClient.delete(`${this.apiPrefix()}/cleanup/users/identities`, {
+      params: {authId},
+      responseType: 'text',
+    });
   }
 
   public deleteOrganization(organizationId: string): Observable<any> {

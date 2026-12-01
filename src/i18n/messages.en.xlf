@@ -7276,6 +7276,442 @@
           <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
           <context context-type="linenumber">30</context>
         </context-group>
+      </trans-unit><trans-unit id="admin.job.phase.removingMissingOrganizations" datatype="html">
+        <source>Removing deleted organizations from the users…</source><target state="final">Removing deleted organizations from the users…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.job.phase.findingUsers" datatype="html">
+        <source>Looking for users without an organization…</source><target state="final">Looking for users without an organization…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.job.phase.deletingUsers" datatype="html">
+        <source>Deleting users: <x id="INTERPOLATION" equiv-text="{{ job.usersDeleted }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ job.userCandidates }}"/></source><target state="final">Deleting users: <x id="INTERPOLATION" equiv-text="{{ job.usersDeleted }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ job.userCandidates }}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.job.finished.users" datatype="html">
+        <source>users deleted:</source><target state="final">users deleted:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/shared/admin-job-status.component.html</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.title" datatype="html">
+        <source>Users without an organization</source><target state="final">Users without an organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.description" datatype="html">
+        <source>Deletes users who belong to no organization and have not logged in for the given number of months, together with their Auth0 identities. Administrators, whitelisted users and accounts younger than the period are never deleted and the shortest period is <x id="INTERPOLATION" equiv-text="{{ minMonths }}"/> months. The preview changes nothing.</source><target state="final">Deletes users who belong to no organization and have not logged in for the given number of months, together with their Auth0 identities. Administrators, whitelisted users and accounts younger than the period are never deleted and the shortest period is <x id="INTERPOLATION" equiv-text="{{ minMonths }}"/> months. The preview changes nothing.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview" datatype="html">
+        <source>Show preview</source><target state="final">Show preview</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.caption" datatype="html">
+        <source>Counters of the last run</source><target state="final">Counters of the last run</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.usersUpdated" datatype="html">
+        <source>Users with deleted organizations removed from their list</source><target state="final">Users with deleted organizations removed from their list</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.userCandidates" datatype="html">
+        <source>Users found for deletion</source><target state="final">Users found for deletion</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.usersDeleted" datatype="html">
+        <source>Users deleted</source><target state="final">Users deleted</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.usersSkipped" datatype="html">
+        <source>Users kept, because they were no longer to be deleted when their turn came</source><target state="final">Users kept, because they were no longer to be deleted when their turn came</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.usersReturned" datatype="html">
+        <source>Deleted users who signed up again during the run, their identity was kept</source><target state="final">Deleted users who signed up again during the run, their identity was kept</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.usersWithoutIdentity" datatype="html">
+        <source>Deleted users without an Auth0 identity</source><target state="final">Deleted users without an Auth0 identity</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.identitiesRemoved" datatype="html">
+        <source>Identities removed or absent in Auth0</source><target state="final">Identities removed or absent in Auth0</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.identitiesFailed" datatype="html">
+        <source>Identities that could not be removed from Auth0</source><target state="final">Identities that could not be removed from Auth0</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.identitiesSkipped" datatype="html">
+        <source>Identities not removed, because the removal from Auth0 is switched off</source><target state="final">Identities not removed, because the removal from Auth0 is switched off</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.result.failed" datatype="html">
+        <source>Failures</source><target state="final">Failures</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.caption" datatype="html">
+        <source>Preview for <x id="INTERPOLATION" equiv-text="{{ preview.months }}"/> months without a login</source><target state="final">Preview for <x id="INTERPOLATION" equiv-text="{{ preview.months }}"/> months without a login</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.users" datatype="html">
+        <source>All users</source><target state="final">All users</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.members" datatype="html">
+        <source>Users in an organization</source><target state="final">Users in an organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.withoutOrganization" datatype="html">
+        <source>Users without an organization</source><target state="final">Users without an organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.protected" datatype="html">
+        <source>Protected, they are kept</source><target state="final">Protected, they are kept</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">87</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.incompleteData" datatype="html">
+        <source>Their data could not be read</source><target state="final">Their data could not be read</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.noEmail" datatype="html">
+        <source>No email</source><target state="final">No email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.administrator" datatype="html">
+        <source>System administrator</source><target state="final">System administrator</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.whitelistedEmail" datatype="html">
+        <source>Whitelisted email</source><target state="final">Whitelisted email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.whitelistedDomain" datatype="html">
+        <source>Whitelisted email domain</source><target state="final">Whitelisted email domain</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.recentLogin" datatype="html">
+        <source>Logged in within the period</source><target state="final">Logged in within the period</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.newAccount" datatype="html">
+        <source>Never logged in, account younger than the period</source><target state="final">Never logged in, account younger than the period</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">98</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.reason.unknownAge" datatype="html">
+        <source>Never logged in, age of the account unknown</source><target state="final">Never logged in, age of the account unknown</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">99</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.candidates" datatype="html">
+        <source>To be deleted</source><target state="final">To be deleted</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.candidates.all" datatype="html">
+        <source>Users to be deleted: <x id="INTERPOLATION" equiv-text="{{ preview.candidates.length }}"/></source><target state="final">Users to be deleted: <x id="INTERPOLATION" equiv-text="{{ preview.candidates.length }}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">113,114</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.candidates.more" datatype="html">
+        <source>Showing the first <x id="INTERPOLATION" equiv-text="{{ candidatesShown }}"/> users to be deleted, <x id="INTERPOLATION_1" equiv-text="{{ preview.candidates.length - candidatesShown }}"/> more are in the export.</source><target state="final">Showing the first <x id="INTERPOLATION" equiv-text="{{ candidatesShown }}"/> users to be deleted, <x id="INTERPOLATION_1" equiv-text="{{ preview.candidates.length - candidatesShown }}"/> more are in the export.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.candidates.export" datatype="html">
+        <source>Export all to CSV</source><target state="final">Export all to CSV</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.header.email" datatype="html">
+        <source>Email</source><target state="final">Email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">124</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">192</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.header.createdAt" datatype="html">
+        <source>Account created</source><target state="final">Account created</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">126</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.createdAt.unknown" datatype="html">
+        <source>Unknown</source><target state="final">Unknown</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">138</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.candidates.empty" datatype="html">
+        <source>No user is to be deleted.</source><target state="final">No user is to be deleted.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">142</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.confirm" datatype="html">
+        <source>I understand that the users are deleted permanently with their login history, notifications and Auth0 identities and that this cannot be undone.</source><target state="final">I understand that the users are deleted permanently with their login history, notifications and Auth0 identities and that this cannot be undone.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">151</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.background" datatype="html">
+        <source>The deletion runs on the server in background. The job does not take the users from this preview, it selects them again when it starts and checks each one right before deleting. Nobody is notified.</source><target state="final">The deletion runs on the server in background. The job does not take the users from this preview, it selects them again when it starts and checks each one right before deleting. Nobody is notified.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">152</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.start" datatype="html">
+        <source>Delete users without an organization</source><target state="final">Delete users without an organization</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.title" datatype="html">
+        <source>Auth0 identities that were not removed</source><target state="final">Auth0 identities that were not removed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">163</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.description" datatype="html">
+        <source>These identities of deleted users are still in Auth0 and have to be removed there by hand. Removing an entry here only takes it off this list. Identities in use belong to a user again and must stay in Auth0, they are left out of the copy and the export.</source><target state="final">These identities of deleted users are still in Auth0 and have to be removed there by hand. Removing an entry here only takes it off this list. Identities in use belong to a user again and must stay in Auth0, they are left out of the copy and the export.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">164</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.copy" datatype="html">
+        <source>Copy Auth0 ids</source><target state="final">Copy Auth0 ids</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">170</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.export" datatype="html">
+        <source>Export to CSV</source><target state="final">Export to CSV</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">175</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.removeAll" datatype="html">
+        <source>Remove all from the list</source><target state="final">Remove all from the list</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.running" datatype="html">
+        <source>The list cannot be changed, copied or exported while the user cleanup runs.</source><target state="final">The list cannot be changed, copied or exported while the user cleanup runs.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.caption" datatype="html">
+        <source>Identities in the list:</source><target state="final">Identities in the list:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.header.authId" datatype="html">
+        <source>Auth0 id</source><target state="final">Auth0 id</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">193</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.header.state" datatype="html">
+        <source>State</source><target state="final">State</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.header.error" datatype="html">
+        <source>Error</source><target state="final">Error</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">195</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.header.time" datatype="html">
+        <source>User deleted</source><target state="final">User deleted</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">196</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.state.failed" datatype="html">
+        <source>Failed</source><target state="final">Failed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">206</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.state.notAttempted" datatype="html">
+        <source>Not attempted</source><target state="final">Not attempted</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">207</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.state.pending" datatype="html">
+        <source>Pending</source><target state="final">Pending</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">208</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.inUse.title" datatype="html">
+        <source>A user holds this identity or email again. Do not remove it from Auth0.</source><target state="final">A user holds this identity or email again. Do not remove it from Auth0.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">212</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.inUse" datatype="html">
+        <source>In use</source><target state="final">In use</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">213</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.remove" datatype="html">
+        <source>Remove from the list</source><target state="final">Remove from the list</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.html</context>
+          <context context-type="linenumber">219</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.preview.fail" datatype="html">
+        <source>Could not load the preview of the user cleanup</source><target state="final">Could not load the preview of the user cleanup</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">129</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.start.message" datatype="html">
+        <source>Do you want to permanently delete users without an organization who have not logged in for <x id="months" equiv-text="preview.months"/> months? The preview lists <x id="count" equiv-text="preview.candidatesCount"/> of them, the job selects the users again when it starts. Their Auth0 identities are removed as well. This cannot be undone.</source><target state="final">Do you want to permanently delete users without an organization who have not logged in for <x id="months" equiv-text="preview.months"/> months? The preview lists <x id="count" equiv-text="preview.candidatesCount"/> of them, the job selects the users again when it starts. Their Auth0 identities are removed as well. This cannot be undone.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">149</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.start.title" datatype="html">
+        <source>Delete users without an organization?</source><target state="final">Delete users without an organization?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">150</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.copied" datatype="html">
+        <source>The Auth0 ids were copied to the clipboard</source><target state="final">The Auth0 ids were copied to the clipboard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.removeAll.message" datatype="html">
+        <source>Do you want to remove all <x id="count" equiv-text="count"/> shown identities from this list? Nothing is deleted in Auth0. Identities which are still in Auth0 will not be listed anywhere anymore.</source><target state="final">Do you want to remove all <x id="count" equiv-text="count"/> shown identities from this list? Nothing is deleted in Auth0. Identities which are still in Auth0 will not be listed anywhere anymore.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">179</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.removeAll.title" datatype="html">
+        <source>Remove all identities from the list?</source><target state="final">Remove all identities from the list?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.deleted" datatype="html">
+        <source>Deleted users: <x id="count" equiv-text="job.usersDeleted"/></source><target state="final">Deleted users: <x id="count" equiv-text="job.usersDeleted"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">246</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.fail" datatype="html">
+        <source>Could not load the Auth0 identities that were not removed</source><target state="final">Could not load the Auth0 identities that were not removed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">258</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.remove.fail" datatype="html">
+        <source>Could not remove the identity from the list</source><target state="final">Could not remove the identity from the list</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">273</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.start.changed" datatype="html">
+        <source>This confirmation is no longer valid, because the preview has changed or a job is running. Nothing was started.</source><target state="final">This confirmation is no longer valid, because the preview has changed or a job is running. Nothing was started.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">186</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.nothing" datatype="html">
+        <source>The list has changed, no identity is left to copy or export.</source><target state="final">The list has changed, no identity is left to copy or export.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">340</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.copy.fail" datatype="html">
+        <source>The browser did not allow copying to the clipboard, use the export instead.</source><target state="final">The browser did not allow copying to the clipboard, use the export instead.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">356</context>
+        </context-group>
+      </trans-unit><trans-unit id="admin.userCleanup.leftovers.removed" datatype="html">
+        <source>Identities removed from the list: <x id="count" equiv-text="count"/></source><target state="final">Identities removed from the list: <x id="count" equiv-text="count"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/admin/user-cleanup/admin-user-cleanup.component.ts</context>
+          <context context-type="linenumber">404</context>
+        </context-group>
       </trans-unit></body>
   </file>
 </xliff>

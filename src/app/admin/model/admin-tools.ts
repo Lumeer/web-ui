@@ -74,7 +74,13 @@ export enum AdminJobPhase {
   DeletingOrganizations = 'DELETING_ORGANIZATIONS',
   FindingOrphans = 'FINDING_ORPHANS',
   RemovingOrphans = 'REMOVING_ORPHANS',
+  RemovingMissingOrganizations = 'REMOVING_MISSING_ORGANIZATIONS',
+  FindingUsers = 'FINDING_USERS',
+  DeletingUsers = 'DELETING_USERS',
 }
+
+/** Name of the job that deletes users without an organization. */
+export const ADMIN_JOB_USERS_CLEANUP = 'usersCleanup';
 
 export enum OrphanKind {
   Organization = 'ORGANIZATION',
@@ -97,6 +103,15 @@ export interface AdminJobDto {
   orphansRemoved?: number;
   failed?: number;
   orphanKinds?: Record<string, number>;
+  usersUpdated?: number;
+  userCandidates?: number;
+  usersDeleted?: number;
+  usersSkipped?: number;
+  usersReturned?: number;
+  identitiesRemoved?: number;
+  identitiesFailed?: number;
+  identitiesSkipped?: number;
+  usersWithoutIdentity?: number;
   startedAt?: number;
   updatedAt?: number;
   finishedAt?: number;
@@ -114,6 +129,21 @@ export interface AdminJob {
   orphansRemoved: number;
   failed: number;
   orphanKinds: Record<string, number>;
+  // users changed by removing the organizations that no longer exist
+  usersUpdated: number;
+  // users found for deletion
+  userCandidates: number;
+  usersDeleted: number;
+  // candidates that stopped being candidates before their turn
+  usersSkipped: number;
+  // deleted users who signed up again during the run, their identity was kept
+  usersReturned: number;
+  // identities removed from Auth0 or not there at all
+  identitiesRemoved: number;
+  identitiesFailed: number;
+  // identities kept, because the removal from Auth0 is switched off
+  identitiesSkipped: number;
+  usersWithoutIdentity: number;
   startedAt?: Date;
   finishedAt?: Date;
   message?: string;
@@ -138,6 +168,15 @@ export function convertAdminJobDtoToModel(dto: AdminJobDto): AdminJob {
     orphansRemoved: dto.orphansRemoved || 0,
     failed: dto.failed || 0,
     orphanKinds: {...(dto.orphanKinds || {})},
+    usersUpdated: dto.usersUpdated || 0,
+    userCandidates: dto.userCandidates || 0,
+    usersDeleted: dto.usersDeleted || 0,
+    usersSkipped: dto.usersSkipped || 0,
+    usersReturned: dto.usersReturned || 0,
+    identitiesRemoved: dto.identitiesRemoved || 0,
+    identitiesFailed: dto.identitiesFailed || 0,
+    identitiesSkipped: dto.identitiesSkipped || 0,
+    usersWithoutIdentity: dto.usersWithoutIdentity || 0,
     startedAt: dto.startedAt ? new Date(dto.startedAt) : undefined,
     finishedAt: dto.finishedAt ? new Date(dto.finishedAt) : undefined,
     message: dto.message || undefined,
@@ -158,6 +197,9 @@ export function adminJobProgress(job: AdminJob): number {
   }
   if (job.phase === AdminJobPhase.RemovingOrphans) {
     return percent(job.orphansRemoved, job.orphans);
+  }
+  if (job.phase === AdminJobPhase.DeletingUsers) {
+    return percent(job.usersDeleted + job.usersSkipped + job.failed, job.userCandidates);
   }
   return null;
 }

@@ -21,6 +21,7 @@ import {fakeAsync, tick} from '@angular/core/testing';
 import {Subject, of, throwError} from 'rxjs';
 
 import {
+  ADMIN_JOB_USERS_CLEANUP,
   AdminJob,
   AdminJobPhase,
   AdminJobState,
@@ -93,6 +94,15 @@ describe('admin tools', () => {
         orphansRemoved: 0,
         failed: 0,
         orphanKinds: {},
+        usersUpdated: 0,
+        userCandidates: 0,
+        usersDeleted: 0,
+        usersSkipped: 0,
+        usersReturned: 0,
+        identitiesRemoved: 0,
+        identitiesFailed: 0,
+        identitiesSkipped: 0,
+        usersWithoutIdentity: 0,
         ...other,
       };
     }
@@ -111,6 +121,15 @@ describe('admin tools', () => {
         orphansRemoved: 0,
         failed: 0,
         orphanKinds: {},
+        usersUpdated: 0,
+        userCandidates: 0,
+        usersDeleted: 0,
+        usersSkipped: 0,
+        usersReturned: 0,
+        identitiesRemoved: 0,
+        identitiesFailed: 0,
+        identitiesSkipped: 0,
+        usersWithoutIdentity: 0,
         startedAt: undefined,
         finishedAt: undefined,
         message: undefined,
@@ -162,6 +181,69 @@ describe('admin tools', () => {
       expect(adminJobProgress({...removing, orphansRemoved: 1})).toBe(33);
       expect(adminJobProgress({...removing, orphansRemoved: 5})).toBe(100);
       expect(adminJobProgress({...removing, orphans: 0})).toBe(100);
+    });
+
+    it('should convert the counters of the user cleanup', () => {
+      const converted = convertAdminJobDtoToModel({
+        name: ADMIN_JOB_USERS_CLEANUP,
+        state: AdminJobState.Finished,
+        phase: AdminJobPhase.DeletingUsers,
+        usersUpdated: 7,
+        userCandidates: 40,
+        usersDeleted: 36,
+        usersSkipped: 2,
+        usersReturned: 1,
+        identitiesRemoved: 30,
+        identitiesFailed: 3,
+        identitiesSkipped: 4,
+        usersWithoutIdentity: 5,
+        failed: 2,
+      });
+
+      expect(converted.name).toBe('usersCleanup');
+      expect(converted.phase).toBe(AdminJobPhase.DeletingUsers);
+      expect(converted.usersUpdated).toBe(7);
+      expect(converted.userCandidates).toBe(40);
+      expect(converted.usersDeleted).toBe(36);
+      expect(converted.usersSkipped).toBe(2);
+      expect(converted.usersReturned).toBe(1);
+      expect(converted.identitiesRemoved).toBe(30);
+      expect(converted.identitiesFailed).toBe(3);
+      expect(converted.identitiesSkipped).toBe(4);
+      expect(converted.usersWithoutIdentity).toBe(5);
+      expect(converted.failed).toBe(2);
+    });
+
+    it('should not know the progress while the user cleanup prepares the deletion', () => {
+      expect(adminJobProgress(job({phase: AdminJobPhase.RemovingMissingOrganizations, usersUpdated: 5}))).toBeNull();
+      expect(adminJobProgress(job({phase: AdminJobPhase.FindingUsers}))).toBeNull();
+    });
+
+    it('should count skipped and failed users as processed', () => {
+      const deleting = job({phase: AdminJobPhase.DeletingUsers, userCandidates: 200});
+
+      expect(adminJobProgress({...deleting, usersDeleted: 0})).toBe(0);
+      expect(adminJobProgress({...deleting, usersDeleted: 47, usersSkipped: 2, failed: 1})).toBe(25);
+      expect(adminJobProgress({...deleting, usersDeleted: 199})).toBe(99);
+      expect(adminJobProgress({...deleting, usersDeleted: 198, usersSkipped: 2})).toBe(100);
+      // a user deleted from the database whose data could not be removed counts twice
+      expect(adminJobProgress({...deleting, usersDeleted: 200, failed: 3})).toBe(100);
+    });
+
+    it('should not divide by zero when no user is to be deleted', () => {
+      expect(adminJobProgress(job({phase: AdminJobPhase.DeletingUsers, userCandidates: 0}))).toBe(100);
+    });
+
+    it('should not show the progress of a finished user cleanup', () => {
+      const finished = job({
+        state: AdminJobState.Finished,
+        phase: AdminJobPhase.DeletingUsers,
+        userCandidates: 10,
+        usersDeleted: 10,
+      });
+
+      expect(adminJobProgress(finished)).toBeNull();
+      expect(adminJobProgress({...finished, state: AdminJobState.Failed})).toBeNull();
     });
 
     it('should list all kinds of orphans in a fixed order', () => {

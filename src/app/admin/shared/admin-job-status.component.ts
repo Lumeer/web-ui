@@ -18,7 +18,7 @@
  */
 import {ChangeDetectionStrategy, Component, Input, OnChanges} from '@angular/core';
 
-import {AdminJob, AdminJobPhase, AdminJobState, adminJobProgress} from '../model/admin-tools';
+import {ADMIN_JOB_USERS_CLEANUP, AdminJob, AdminJobPhase, AdminJobState, adminJobProgress} from '../model/admin-tools';
 
 @Component({
   selector: 'admin-job-status',
@@ -34,8 +34,11 @@ export class AdminJobStatusComponent implements OnChanges {
   public readonly phase = AdminJobPhase;
 
   public progress: number = null;
+  // the user cleanup removes no orphaned data, it has its own counters
+  public usersCleanup = false;
 
   public ngOnChanges() {
+    this.usersCleanup = this.job?.name === ADMIN_JOB_USERS_CLEANUP;
     this.progress = adminJobProgress(this.job);
   }
 }

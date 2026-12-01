@@ -1,0 +1,230 @@
+<div class="my-5"
+     *ngIf="{job: job$ | async, preview: preview$ | async, loading: loading$ | async, leftovers: leftovers$ | async, removing: removing$ | async} as data">
+  <h5 i18n="@@admin.userCleanup.title">Users without an organization</h5>
+  <p class="text-secondary" i18n="@@admin.userCleanup.description">Deletes users who belong to no organization and have not logged in for the given number of months, together with their Auth0 identities. Administrators, whitelisted users and accounts younger than the period are never deleted and the shortest period is {{ minMonths }} months. The preview changes nothing.</p>
+
+  <form class="d-flex flex-row flex-wrap align-items-end" (ngSubmit)="onPreview()">
+    <div class="me-2">
+      <label class="form-label" for="userCleanupMonths" i18n="@@admin.cleanup.months">Months without a login</label>
+      <input class="form-control form-control-sm" type="number" step="1" id="userCleanupMonths" name="months"
+             [min]="minMonths" [disabled]="data.loading" [(ngModel)]="months" (ngModelChange)="onMonthsChange()"/>
+    </div>
+    <button type="submit" class="btn btn-sm btn-primary preview-users"
+            [disabled]="data.loading || data.job?.state === state.Running">
+      <i class="fas fa-search me-1" aria-hidden="true"></i><span i18n="@@admin.userCleanup.preview">Show preview</span>
+    </button>
+    <i class="fas fa-spinner fa-spin ms-3 mb-2 text-secondary" *ngIf="data.loading" aria-hidden="true"></i>
+  </form>
+
+  <admin-job-status [job]="data.job"></admin-job-status>
+
+  <div class="table-responsive mt-3" *ngIf="data.job && data.job.state !== state.None">
+    <table class="table table-sm table-borderless w-auto user-cleanup-result">
+      <caption class="caption-top" i18n="@@admin.userCleanup.result.caption">Counters of the last run</caption>
+      <tbody>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.usersUpdated">Users with deleted organizations removed from their list</td>
+          <td class="text-end result-users-updated">{{ data.job.usersUpdated }}</td>
+        </tr>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.userCandidates">Users found for deletion</td>
+          <td class="text-end result-user-candidates">{{ data.job.userCandidates }}</td>
+        </tr>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.usersDeleted">Users deleted</td>
+          <td class="text-end fw-bold result-users-deleted">{{ data.job.usersDeleted }}</td>
+        </tr>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.usersSkipped">Users kept, because they were no longer to be deleted when their turn came</td>
+          <td class="text-end result-users-skipped">{{ data.job.usersSkipped }}</td>
+        </tr>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.usersReturned">Deleted users who signed up again during the run, their identity was kept</td>
+          <td class="text-end result-users-returned">{{ data.job.usersReturned }}</td>
+        </tr>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.usersWithoutIdentity">Deleted users without an Auth0 identity</td>
+          <td class="text-end result-users-without-identity">{{ data.job.usersWithoutIdentity }}</td>
+        </tr>
+        <tr>
+          <td i18n="@@admin.userCleanup.result.identitiesRemoved">Identities removed or absent in Auth0</td>
+          <td class="text-end result-identities-removed">{{ data.job.identitiesRemoved }}</td>
+        </tr>
+        <tr [class.text-danger]="data.job.identitiesFailed">
+          <td i18n="@@admin.userCleanup.result.identitiesFailed">Identities that could not be removed from Auth0</td>
+          <td class="text-end result-identities-failed">{{ data.job.identitiesFailed }}</td>
+        </tr>
+        <tr [class.text-danger]="data.job.identitiesSkipped">
+          <td i18n="@@admin.userCleanup.result.identitiesSkipped">Identities not removed, because the removal from Auth0 is switched off</td>
+          <td class="text-end result-identities-skipped">{{ data.job.identitiesSkipped }}</td>
+        </tr>
+        <tr [class.text-danger]="data.job.failed">
+          <td i18n="@@admin.userCleanup.result.failed">Failures</td>
+          <td class="text-end result-failed">{{ data.job.failed }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-container *ngIf="data.preview as preview">
+    <div class="table-responsive mt-4">
+      <table class="table table-sm table-borderless w-auto user-cleanup-preview">
+        <caption class="caption-top" i18n="@@admin.userCleanup.preview.caption">Preview for {{ preview.months }} months without a login</caption>
+        <tbody>
+          <tr>
+            <td i18n="@@admin.userCleanup.preview.users">All users</td>
+            <td class="text-end preview-users-count">{{ preview.usersCount }}</td>
+          </tr>
+          <tr>
+            <td i18n="@@admin.userCleanup.preview.members">Users in an organization</td>
+            <td class="text-end preview-members-count">{{ preview.membersCount }}</td>
+          </tr>
+          <tr>
+            <td i18n="@@admin.userCleanup.preview.withoutOrganization">Users without an organization</td>
+            <td class="text-end preview-without-organization-count">{{ preview.withoutOrganizationCount }}</td>
+          </tr>
+          <tr>
+            <td class="ps-4" i18n="@@admin.userCleanup.preview.protected">Protected, they are kept</td>
+            <td class="text-end preview-protected-count">{{ preview.protectedCount }}</td>
+          </tr>
+          <tr *ngFor="let count of reasonCounts(preview); trackBy: trackByReason" class="text-secondary protection-reason">
+            <td class="ps-5" [ngSwitch]="count.reason">
+              <span *ngSwitchCase="reason.IncompleteData" i18n="@@admin.userCleanup.reason.incompleteData">Their data could not be read</span>
+              <span *ngSwitchCase="reason.NoEmail" i18n="@@admin.userCleanup.reason.noEmail">No email</span>
+              <span *ngSwitchCase="reason.Administrator" i18n="@@admin.userCleanup.reason.administrator">System administrator</span>
+              <span *ngSwitchCase="reason.WhitelistedEmail" i18n="@@admin.userCleanup.reason.whitelistedEmail">Whitelisted email</span>
+              <span *ngSwitchCase="reason.WhitelistedDomain" i18n="@@admin.userCleanup.reason.whitelistedDomain">Whitelisted email domain</span>
+              <span *ngSwitchCase="reason.RecentLogin" i18n="@@admin.userCleanup.reason.recentLogin">Logged in within the period</span>
+              <span *ngSwitchCase="reason.NewAccount" i18n="@@admin.userCleanup.reason.newAccount">Never logged in, account younger than the period</span>
+              <span *ngSwitchCase="reason.UnknownAge" i18n="@@admin.userCleanup.reason.unknownAge">Never logged in, age of the account unknown</span>
+              <span *ngSwitchDefault>{{ count.reason }}</span>
+            </td>
+            <td class="text-end protection-count">{{ count.count }}</td>
+          </tr>
+          <tr class="fw-bold">
+            <td class="ps-4" i18n="@@admin.userCleanup.preview.candidates">To be deleted</td>
+            <td class="text-end preview-candidates-count">{{ preview.candidatesCount }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex flex-row flex-wrap align-items-center mt-2" *ngIf="preview.candidates.length">
+      <span class="me-3" *ngIf="preview.candidates.length <= candidatesShown" i18n="@@admin.userCleanup.candidates.all">Users to be deleted: {{ preview.candidates.length }}</span>
+      <span class="me-3 candidates-more" *ngIf="preview.candidates.length > candidatesShown" i18n="@@admin.userCleanup.candidates.more">Showing the first {{ candidatesShown }} users to be deleted, {{ preview.candidates.length - candidatesShown }} more are in the export.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary export-candidates" (click)="onExportCandidates()">
+        <i class="fas fa-download me-1" aria-hidden="true"></i><span i18n="@@admin.userCleanup.candidates.export">Export all to CSV</span>
+      </button>
+    </div>
+
+    <div class="table-responsive mt-2">
+      <table class="table table-striped table-borderless user-cleanup-candidates">
+        <thead>
+          <tr>
+            <th i18n="@@admin.userCleanup.header.email">Email</th>
+            <th i18n="@@admin.cleanup.header.lastLogin">Last login</th>
+            <th i18n="@@admin.userCleanup.header.createdAt">Account created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let candidate of shownCandidates(preview); trackBy: trackByUserId" class="user-cleanup-candidate">
+            <td class="align-middle">{{ candidate.email }}</td>
+            <td class="align-middle">
+              <span *ngIf="candidate.lastLogin">{{ candidate.lastLogin | date:'mediumDate' }}</span>
+              <span *ngIf="!candidate.lastLogin" class="text-secondary" i18n="@@admin.organizations.lastActivity.never">Never</span>
+            </td>
+            <td class="align-middle">
+              <span *ngIf="candidate.createdAt">{{ candidate.createdAt | date:'mediumDate' }}</span>
+              <span *ngIf="!candidate.createdAt" class="text-secondary" i18n="@@admin.userCleanup.createdAt.unknown">Unknown</span>
+            </td>
+          </tr>
+          <tr *ngIf="!preview.candidates.length">
+            <td colspan="3" class="align-middle text-center" i18n="@@admin.userCleanup.candidates.empty">No user is to be deleted.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert alert-warning d-flex flex-row flex-wrap align-items-center" role="alert">
+      <div class="form-check flex-grow-1 me-3">
+        <input class="form-check-input" type="checkbox" id="userCleanupConfirm" [(ngModel)]="confirmed">
+        <label class="form-check-label" for="userCleanupConfirm" i18n="@@admin.userCleanup.confirm">I understand that the users are deleted permanently with their login history, notifications and Auth0 identities and that this cannot be undone.</label>
+        <div class="small" i18n="@@admin.userCleanup.background">The deletion runs on the server in background. The job does not take the users from this preview, it selects them again when it starts and checks each one right before deleting. Nobody is notified.</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-danger start-user-cleanup"
+              [disabled]="!confirmed || data.loading || data.job?.state === state.Running"
+              (click)="onStart()">
+        <i class="far fa-trash-alt me-1" aria-hidden="true"></i><span i18n="@@admin.userCleanup.start">Delete users without an organization</span>
+      </button>
+    </div>
+  </ng-container>
+
+  <div class="mt-4 leftover-identities" *ngIf="data.leftovers.length">
+    <h6 i18n="@@admin.userCleanup.leftovers.title">Auth0 identities that were not removed</h6>
+    <p class="text-secondary" i18n="@@admin.userCleanup.leftovers.description">These identities of deleted users are still in Auth0 and have to be removed there by hand. Removing an entry here only takes it off this list. Identities in use belong to a user again and must stay in Auth0, they are left out of the copy and the export.</p>
+
+    <div class="d-flex flex-row flex-wrap align-items-center">
+      <button type="button" class="btn btn-sm btn-outline-secondary me-2 mb-2 copy-leftovers"
+              [disabled]="!exportableCount(data.leftovers) || data.job?.state === state.Running"
+              (click)="onCopyLeftovers()">
+        <i class="far fa-copy me-1" aria-hidden="true"></i><span i18n="@@admin.userCleanup.leftovers.copy">Copy Auth0 ids</span>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary me-2 mb-2 export-leftovers"
+              [disabled]="!exportableCount(data.leftovers) || data.job?.state === state.Running"
+              (click)="onExportLeftovers()">
+        <i class="fas fa-download me-1" aria-hidden="true"></i><span i18n="@@admin.userCleanup.leftovers.export">Export to CSV</span>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-danger mb-2 remove-all-leftovers"
+              [disabled]="data.removing || data.job?.state === state.Running"
+              (click)="onRemoveAllLeftovers()">
+        <i class="far fa-trash-alt me-1" aria-hidden="true"></i><span i18n="@@admin.userCleanup.leftovers.removeAll">Remove all from the list</span>
+      </button>
+      <span class="small text-secondary ms-3 mb-2" *ngIf="data.job?.state === state.Running" i18n="@@admin.userCleanup.leftovers.running">The list cannot be changed, copied or exported while the user cleanup runs.</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-borderless leftovers">
+        <caption>
+          <span i18n="@@admin.userCleanup.leftovers.caption">Identities in the list:</span>&nbsp;<span class="leftovers-count">{{ data.leftovers.length }}</span>
+        </caption>
+        <thead>
+          <tr>
+            <th i18n="@@admin.userCleanup.header.email">Email</th>
+            <th i18n="@@admin.userCleanup.leftovers.header.authId">Auth0 id</th>
+            <th i18n="@@admin.userCleanup.leftovers.header.state">State</th>
+            <th i18n="@@admin.userCleanup.leftovers.header.error">Error</th>
+            <th i18n="@@admin.userCleanup.leftovers.header.time">User deleted</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let leftover of data.leftovers; trackBy: trackByAuthId" class="leftover-identity">
+            <td class="align-middle">{{ leftover.email }}</td>
+            <td class="align-middle"><code>{{ leftover.authId }}</code></td>
+            <td class="align-middle">
+              <ng-container [ngSwitch]="leftover.state">
+                <span *ngSwitchCase="leftoverState.Failed" class="badge bg-danger" i18n="@@admin.userCleanup.leftovers.state.failed">Failed</span>
+                <span *ngSwitchCase="leftoverState.NotAttempted" class="badge bg-secondary" i18n="@@admin.userCleanup.leftovers.state.notAttempted">Not attempted</span>
+                <span *ngSwitchCase="leftoverState.Pending" class="badge bg-info" i18n="@@admin.userCleanup.leftovers.state.pending">Pending</span>
+                <span *ngSwitchDefault class="badge bg-secondary">{{ leftover.state }}</span>
+              </ng-container>
+              <span *ngIf="leftover.inUse" class="badge bg-warning text-dark ms-1 leftover-in-use"
+                    title="A user holds this identity or email again. Do not remove it from Auth0." i18n-title="@@admin.userCleanup.leftovers.inUse.title"
+                    i18n="@@admin.userCleanup.leftovers.inUse">In use</span>
+            </td>
+            <td class="align-middle small text-secondary">{{ leftover.error }}</td>
+            <td class="align-middle text-nowrap">{{ leftover.createdAt | date:'medium' }}</td>
+            <td class="align-middle text-end">
+              <button type="button" class="btn btn-sm btn-outline-danger remove-leftover"
+                      title="Remove from the list" i18n-title="@@admin.userCleanup.leftovers.remove"
+                      [disabled]="data.removing || data.job?.state === state.Running"
+                      (click)="onRemoveLeftover(leftover)">
+                <i class="far fa-trash-alt" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
