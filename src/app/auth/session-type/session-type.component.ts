@@ -17,10 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import {Component} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
 
 import {BehaviorSubject} from 'rxjs';
-import {map, take} from 'rxjs/operators';
 
 import {AuthService} from '../auth.service';
 import {SessionType} from '../common/session-type';
@@ -34,10 +32,7 @@ import {SessionType} from '../common/session-type';
 export class SessionTypeComponent {
   public performingRequest$ = new BehaviorSubject(false);
 
-  public constructor(
-    private authService: AuthService,
-    private route: ActivatedRoute
-  ) {}
+  public constructor(private authService: AuthService) {}
 
   public onYesClick() {
     this.setSessionType(SessionType.StayLoggedIn);
@@ -51,14 +46,9 @@ export class SessionTypeComponent {
     this.setSessionType(SessionType.AskAgain);
   }
 
+  // the code was exchanged in the callback already, the answer only changes the lifetime of the session
   private setSessionType(type: SessionType) {
     this.performingRequest$.next(true);
-
-    this.route.queryParamMap
-      .pipe(
-        take(1),
-        map(params => params.get('code'))
-      )
-      .subscribe(code => this.authService.setSessionType(type, code));
+    this.authService.setSessionType(type);
   }
 }

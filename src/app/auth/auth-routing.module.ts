@@ -22,6 +22,7 @@ import {RouterModule, Routes} from '@angular/router';
 import {AgreementComponent} from './agreement/agreement.component';
 import {AuthGuard} from './auth.guard';
 import {AuthCallbackComponent} from './callback/auth-callback.component';
+import {LoginErrorComponent} from './login-error/login-error.component';
 import {LogoutComponent} from './logout/logout.component';
 import {SessionExpiredComponent} from './session-expired/session-expired.component';
 import {SessionTypeComponent} from './session-type/session-type.component';
@@ -41,6 +42,10 @@ const authRoutes: Routes = [
   {
     path: 'auth',
     component: AuthCallbackComponent,
+  },
+  {
+    path: 'login-error',
+    component: LoginErrorComponent,
   },
   {
     path: 'logout',

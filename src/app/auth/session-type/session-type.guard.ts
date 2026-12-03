@@ -40,8 +40,9 @@ export class SessionTypeGuard {
     return this.isAuthenticated(state);
   }
 
+  // the question is asked right after a login of this tab, nowhere else
   private isAuthenticated(state: RouterStateSnapshot): Observable<boolean> {
-    if (!this.authService.shouldShowSessionType() || this.authService.isAuthenticated()) {
+    if (!this.authService.isSessionTypePending() || !this.authService.isAuthenticated()) {
       this.router.navigate(['/']);
       return of(false);
     }

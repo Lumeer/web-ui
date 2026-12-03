@@ -17,116 +17,190 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import {Location} from '@angular/common';
-import {HttpClient, HttpErrorResponse, HttpParams} from '@angular/common/http';
 import {Injectable, NgZone} from '@angular/core';
 import {Router} from '@angular/router';
 
 import {Store, select} from '@ngrx/store';
 
-import {WebAuth} from 'auth0-js';
 import mixpanel from 'mixpanel-browser';
-import {BehaviorSubject, Observable, Subject, interval, of, share} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, mergeMap, take, tap} from 'rxjs/operators';
-
-import {isNullOrUndefined} from '@lumeer/utils';
+import {Observable, of} from 'rxjs';
+import {filter, pairwise, take} from 'rxjs/operators';
 
 import {ConfigurationService} from '../configuration/configuration.service';
-import {UserService} from '../core/data-service';
 import {createLanguageUrl, languageCodeMap} from '../core/model/language';
+import {NotificationService} from '../core/notifications/notification.service';
 import {Ga4Service} from '../core/service/ga4.service';
 import {AppState} from '../core/store/app.state';
 import {User} from '../core/store/users/user';
 import {UsersAction} from '../core/store/users/users.action';
 import {selectCurrentUser} from '../core/store/users/users.state';
 import {hashUserId} from '../shared/utils/system.utils';
+import {AuthApiService} from './auth-api.service';
 import {AuthStorage} from './auth.storage';
 import {SessionType} from './common/session-type';
+import {
+  consumeLoginTransaction,
+  consumeReturnPath,
+  countLoginRestart,
+  countRecentLogins,
+  createCodeChallenge,
+  createLoginTransaction,
+  resetLoginRestarts,
+  resetRecentLogins,
+  saveLoginTransaction,
+  saveReturnPath,
+} from './login-transaction';
+import {SessionCoordinatorService, SessionState} from './session-coordinator.service';
 import {UserActivityService} from './user-activity.service';
 
-const REDIRECT_KEY = 'auth_login_redirect';
-const ACCESS_TOKEN_KEY = 'auth_access_token';
-const EXPIRES_AT_KEY = 'auth_expires_at';
-const REFRESH_TOKEN_KEY = 'auth_refresh_token';
 const SESSION_HANDLING_KEY = 'auth_session_handling';
-const CHECK_INTERVAL = 5000; // millis
-const RENEW_TOKEN_EXPIRATION = 10; // minutes
-const RENEW_TOKEN_MINUTES = 4;
-const REFRESH_TOKEN_MINUTES = 2;
+const SESSION_TYPE_PENDING_KEY = 'auth_session_type_pending';
+const ERROR_DESCRIPTION_LENGTH = 200;
+/** logins started without the user within a minute; more of them means the browser goes in circles */
+const MAX_AUTOMATIC_LOGINS = 3;
 
+export interface LoginCallbackParams {
+  code?: string;
+  state?: string;
+  error?: string;
+  errorDescription?: string;
+}
+
+export interface LoginError {
+  /** the error code of the identity provider, 'frame' for a foreign frame, empty for a failure of our own */
+  code?: string;
+  /** what the identity provider said, shown as plain text and only for a login this tab has started */
+  description?: string;
+}
+
+/**
+ * Login, logout and the pages around them. The token itself and its refreshing belong to the session coordinator.
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private auth0: WebAuth;
   private loggingIn: boolean;
-  private refreshing: boolean;
-
-  private lastRenewedAt: number;
-  private intervalId: number;
-
-  private activeRefresh$: Observable<AuthResult>;
-  private accessToken$: BehaviorSubject<string>;
+  private loggingOut: boolean;
+  private loginError: LoginError;
 
   public constructor(
     private location: Location,
     private router: Router,
-    private userService: UserService,
     private activityService: UserActivityService,
     private store$: Store<AppState>,
     private ga4: Ga4Service,
     private ngZone: NgZone,
     private configurationService: ConfigurationService,
-    private httpClient: HttpClient
+    private coordinator: SessionCoordinatorService,
+    private authApi: AuthApiService,
+    private notificationService: NotificationService
   ) {
     if (this.configurationService.getConfiguration().auth) {
-      this.initAuth();
-
-      // in case the application was refreshed and user has already been authenticated
-      this.initInterval();
+      this.coordinator.setActivityProbe(() => this.isUserActive());
+      this.watchSessionEnd();
+      this.watchConnection();
     }
   }
 
-  private initAuth() {
-    const redirectUri = document.location.origin + this.location.prepareExternalUrl('auth');
-    this.auth0 = new WebAuth({
-      clientID: this.configurationService.getConfiguration().authClientId,
-      domain: this.configurationService.getConfiguration().authDomain,
-      responseType: 'token id_token',
-      audience: document.location.origin.replace(':7000', ':8080') + '/',
-      redirectUri,
-      scope: 'openid profile email offline_access',
+  private isUserActive(): boolean {
+    const timeoutMillis = this.configurationService.getConfiguration().sessionTimeout * 60 * 1000;
+    return Date.now() - this.activityService.getLastActivity() < timeoutMillis;
+  }
+
+  // the session can end at any moment: in another tab, by the refresh, or by inactivity
+  private watchSessionEnd() {
+    this.coordinator.state$.pipe(pairwise()).subscribe(([previous, current]) => {
+      // the user's own logout continues to the identity provider, there is nothing to show
+      if (previous === 'signedIn' && (current === 'expired' || current === 'signedOut') && !this.loggingOut) {
+        this.ngZone.run(() => this.navigateToSessionExpiredPage());
+      }
     });
-    this.accessToken$ = new BehaviorSubject<string>(AuthStorage.get(ACCESS_TOKEN_KEY));
   }
 
-  public setSessionType(method: SessionType, code: string) {
-    AuthStorage.set(SESSION_HANDLING_KEY, method);
-
-    this.handleAuthenticationCode(code);
-  }
-
-  private getSessionType(): SessionType {
-    return <SessionType>AuthStorage.get(SESSION_HANDLING_KEY);
-  }
-
-  private shouldSaveRefreshToken(): boolean {
-    return this.getSessionType() === SessionType.StayLoggedIn;
+  private watchConnection() {
+    this.coordinator.connectionProblem$.pipe(filter(problem => problem)).subscribe(() =>
+      this.ngZone.run(() => {
+        const message = $localize`:@@auth.connection.problem:The connection to the server was lost. You stay logged in, we keep trying to reconnect.`;
+        this.notificationService.warning(message);
+      })
+    );
   }
 
   public shouldShowSessionType(): boolean {
     return !this.getSessionType() || this.getSessionType() === SessionType.AskAgain;
   }
 
-  public login(redirectPath: string) {
+  private getSessionType(): SessionType {
+    return <SessionType>AuthStorage.get(SESSION_HANDLING_KEY);
+  }
+
+  public isSessionTypePending(): boolean {
+    return safeSessionStorage()?.getItem(SESSION_TYPE_PENDING_KEY) === 'true';
+  }
+
+  /**
+   * Stores the answer of the "stay logged in" question and continues to the application.
+   */
+  public async setSessionType(type: SessionType): Promise<void> {
+    AuthStorage.set(SESSION_HANDLING_KEY, type);
+    safeSessionStorage()?.removeItem(SESSION_TYPE_PENDING_KEY);
+
+    if (type === SessionType.StayLoggedIn && !(await this.makePersistent())) {
+      // the session stays as it is this time, the question comes again at the next login
+      AuthStorage.set(SESSION_HANDLING_KEY, SessionType.AskAgain);
+    }
+    this.finishLogin();
+  }
+
+  private async makePersistent(): Promise<boolean> {
+    return (await this.coordinator.setPersistent(true)) || (await this.coordinator.setPersistent(true));
+  }
+
+  /**
+   * Starts the login at the identity provider. The callback continues in {@link #handleLoginCallback}.
+   */
+  public async login(redirectPath: string, byUser = false): Promise<void> {
     if (this.loggingIn) {
+      return;
+    }
+    if (this.coordinator.state === 'framed') {
+      this.showLoginError({code: 'frame'});
+      return;
+    }
+
+    const transaction = createLoginTransaction(this.isPathOutsideApp(redirectPath || '') ? '/' : redirectPath);
+    // a login that cannot be recognised on its return, or that keeps coming back, would go round forever
+    if (!saveLoginTransaction(transaction) || (!byUser && countRecentLogins() > MAX_AUTOMATIC_LOGINS)) {
+      this.showLoginError({});
       return;
     }
 
     this.loggingIn = true;
-    this.clearLoginData();
-    this.saveLoginRedirectPath(redirectPath);
-    this.auth0.authorize({responseType: 'code'});
+    const challenge = await createCodeChallenge(transaction.verifier);
+
     this.trackUserLogin();
+    this.redirect(this.getAuthorizeUrl(transaction.state, challenge));
+  }
+
+  public getAuthorizeUrl(state: string, codeChallenge: string): string {
+    const configuration = this.configurationService.getConfiguration();
+    const params = new URLSearchParams({
+      client_id: configuration.authClientId,
+      response_type: 'code',
+      redirect_uri: document.location.origin + this.location.prepareExternalUrl('auth'),
+      scope: 'openid profile email offline_access',
+      audience: document.location.origin.replace(':7000', ':8080') + '/',
+      state,
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
+    });
+    return `https://${configuration.authDomain}/authorize?${params.toString()}`;
+  }
+
+  // a seam for tests
+  public redirect(url: string) {
+    window.location.assign(url);
   }
 
   private trackUserLogin() {
@@ -141,28 +215,95 @@ export class AuthService {
     }
   }
 
-  public onAuthenticated(code: string) {
+  /**
+   * The identity provider has sent the browser back. The code is exchanged only when the state is the one
+   * this tab has issued, and every other case ends on a defined page.
+   */
+  public async handleLoginCallback(params: LoginCallbackParams): Promise<void> {
+    const transaction = consumeLoginTransaction();
+    const ownRedirect = !!transaction && !!params.state && transaction.state === params.state;
+
+    if (params.error) {
+      const description = ownRedirect ? (params.errorDescription || '').slice(0, ERROR_DESCRIPTION_LENGTH) : '';
+      this.showLoginError({code: params.error, description});
+      return;
+    }
+
+    if (!params.code || !ownRedirect) {
+      // not a redirect this tab has asked for (Back button, a link from elsewhere): the code is never sent
+      const state = await this.coordinator.restart();
+      if (state === 'signedIn') {
+        this.router.navigate(['/'], {replaceUrl: true});
+      } else {
+        this.restartLoginOnce('/');
+      }
+      return;
+    }
+
+    const outcome = await this.authApi.exchangeCode(params.code, transaction.verifier);
+    if (outcome.kind !== 'ok') {
+      this.restartLoginOnce(transaction.returnPath);
+      return;
+    }
+
+    resetLoginRestarts();
+    this.coordinator.adoptLogin(outcome.token);
+    saveReturnPath(transaction.returnPath);
+
     if (this.shouldShowSessionType()) {
-      this.router.navigate(['/', 'session'], {queryParams: {code}});
+      safeSessionStorage()?.setItem(SESSION_TYPE_PENDING_KEY, 'true');
+      this.router.navigate(['/', 'session'], {replaceUrl: true});
+      return;
+    }
+
+    if (this.getSessionType() === SessionType.StayLoggedIn) {
+      await this.makePersistent();
+    }
+    this.finishLogin();
+  }
+
+  private restartLoginOnce(returnPath: string) {
+    if (countLoginRestart() > 1) {
+      resetLoginRestarts();
+      this.showLoginError({});
     } else {
-      this.handleAuthenticationCode(code);
+      this.login(returnPath);
     }
   }
 
-  private handleAuthenticationCode(code: string) {
-    this._exchangeCode(code).subscribe(result => {
-      this.handleAuthenticationResult(result);
-    });
+  private showLoginError(error: LoginError) {
+    this.loginError = error;
+    this.router.navigate(['/', 'login-error'], {replaceUrl: true});
   }
 
-  private handleAuthenticationResult(authResult: AuthResult) {
-    if (authResult?.accessToken) {
-      this.setSession(authResult);
-      this.selectUserAndNavigateToApp();
-      this.trackUserLastLogin();
-    } else {
-      this.router.navigate(['/']);
-    }
+  public getLoginError(): LoginError {
+    return this.loginError || {};
+  }
+
+  /**
+   * Starts the login again on the request of the user.
+   */
+  public retryLogin() {
+    resetLoginRestarts();
+    resetRecentLogins();
+    this.loggingIn = false;
+    this.login('/', true);
+  }
+
+  /**
+   * Leaves the account the browser is signed in with, so that the next login asks for another one.
+   */
+  public async switchUser(): Promise<void> {
+    // without it the login session of the engine would sign the same user in again
+    this.loggingOut = true;
+    await this.coordinator.logout();
+    resetRecentLogins();
+    this.redirect(this.getLogoutUrl());
+  }
+
+  private finishLogin() {
+    this.selectUserAndNavigateToApp();
+    this.trackUserLastLogin();
   }
 
   private selectUserAndNavigateToApp() {
@@ -185,9 +326,9 @@ export class AuthService {
     ) {
       window.location.href = createLanguageUrl(path, user.language?.toLowerCase());
     } else if (path) {
-      this.router.navigateByUrl(path);
+      this.router.navigateByUrl(path, {replaceUrl: true});
     } else {
-      this.router.navigate(['/']);
+      this.router.navigate(['/'], {replaceUrl: true});
     }
   }
 
@@ -218,45 +359,31 @@ export class AuthService {
       });
   }
 
-  private setSession(authResult: AuthResult) {
-    this.accessToken$.next(authResult.accessToken);
-
-    if (this.configurationService.getConfiguration().authPersistence) {
-      AuthStorage.setSecure(ACCESS_TOKEN_KEY, authResult.accessToken);
-
-      // Set the time that the access token will expire at
-      const expiresAt = new Date(authResult.expiresIn * 1000 + new Date().getTime()).getTime();
-      AuthStorage.set(EXPIRES_AT_KEY, String(expiresAt));
-
-      if (this.shouldSaveRefreshToken() && authResult.refreshToken) {
-        AuthStorage.setSecure(REFRESH_TOKEN_KEY, authResult.refreshToken);
-      }
-    }
-  }
-
-  public logout() {
+  /**
+   * Signs the browser out, all its tabs included. The login session is revoked by the engine first; when that
+   * cannot be confirmed, the user is told and stays signed in.
+   */
+  public async logout(): Promise<void> {
     if (!this.configurationService.getConfiguration().auth) {
       console.warn('Cannot log out. Authentication is disabled.');
       return;
     }
 
-    this.clearLoginData();
-    window.location.assign(this.getLogoutUrl());
-  }
-
-  private clearLoginData() {
-    if (this.configurationService.getConfiguration().authPersistence) {
-      // Remove tokens and expiry time from authStorage
-      AuthStorage.remove(ACCESS_TOKEN_KEY);
-      AuthStorage.remove(EXPIRES_AT_KEY);
+    this.loggingOut = true;
+    const confirmed = await this.coordinator.logout();
+    if (!confirmed) {
+      this.loggingOut = false;
+      this.ngZone.run(() => {
+        const message = $localize`:@@auth.logout.failed:We could not log you out, the server cannot be reached. You are still logged in on this device. Please try again.`;
+        this.notificationService.error(message);
+      });
+      return;
     }
 
-    AuthStorage.remove(REFRESH_TOKEN_KEY);
     if (this.getSessionType() !== SessionType.NeverAsk) {
       AuthStorage.remove(SESSION_HANDLING_KEY);
     }
-
-    window.clearInterval(this.intervalId);
+    this.redirect(this.getLogoutUrl());
   }
 
   public getLogoutUrl(): string {
@@ -268,156 +395,57 @@ export class AuthService {
 
   public isAuthenticated(): boolean {
     if (this.configurationService.getConfiguration().auth) {
-      // Check whether the current time is past the access token's expiry time
-      return new Date().getTime() < this.getExpiresAt();
+      return this.coordinator.isSignedIn();
     }
     return true;
   }
 
   public isAuthenticated$(): Observable<boolean> {
-    return interval(500).pipe(
-      map(() => this.isAuthenticated()),
-      distinctUntilChanged()
-    );
-  }
-
-  public getAccessToken(): string {
-    return AuthStorage.get(ACCESS_TOKEN_KEY);
-  }
-
-  public getAccessToken$(): Observable<string> {
-    return this.accessToken$.asObservable();
-  }
-
-  public hasRefreshToken(): boolean {
-    return !!this.getRefreshToken();
-  }
-
-  private getRefreshToken(): string {
-    return AuthStorage.get(REFRESH_TOKEN_KEY);
-  }
-
-  public getExpiresAt(): number {
-    if (AuthStorage.get(EXPIRES_AT_KEY)) {
-      return Number(AuthStorage.get(EXPIRES_AT_KEY));
+    if (this.configurationService.getConfiguration().auth) {
+      return this.coordinator.signedIn$;
     }
-    return null;
+    return of(true);
   }
 
-  private renewToken() {
-    this.auth0.checkSession({}, (error, result) => {
-      if (error) {
-        console.error(error);
-      } else {
-        this.setSession(result);
-      }
+  /**
+   * Finds out whether the browser is signed in, waiting for the engine when needed.
+   */
+  public ensureSession(): Promise<SessionState> {
+    return this.coordinator.ensureSession();
+  }
+
+  /**
+   * Looks for a login session again after the one of this tab has ended.
+   *
+   * @return whether the browser is signed in.
+   */
+  public async checkToken(): Promise<boolean> {
+    return (await this.coordinator.restart()) === 'signedIn';
+  }
+
+  /**
+   * @return false when the page is not shown, because the user is on a page of the login itself.
+   */
+  public navigateToSessionExpiredPage(redirectUrl: string = this.router.url): boolean {
+    if (this.isPathOutsideApp(redirectUrl)) {
+      return false;
+    }
+
+    this.router.navigate(['/', 'session-expired'], {
+      queryParams: {
+        redirectUrl,
+      },
     });
-  }
-
-  public refreshToken() {
-    if (this.refreshing) {
-      return;
-    }
-    this.refreshing = true;
-    this._refreshToken(this.getRefreshToken()).subscribe(result => {
-      result && this.setSession(result);
-      this.refreshing = false;
-    });
-  }
-
-  private renewToken$(): Observable<AuthResult> {
-    const subject = new Subject<AuthResult>();
-    this.auth0.checkSession({}, (error, result) => subject.next(error ? null : result));
-    return subject.asObservable().pipe(tap(response => response && this.setSession(response)));
-  }
-
-  public refreshToken$(): Observable<AuthResult> {
-    if (this.activeRefresh$) {
-      return this.activeRefresh$;
-    }
-
-    this.activeRefresh$ = interval(1000).pipe(
-      filter(() => !this.refreshing),
-      take(1),
-      tap(() => (this.refreshing = true)),
-      mergeMap(() => this._refreshToken(this.getRefreshToken())),
-      tap(response => {
-        response && this.setSession(response);
-        this.refreshing = false;
-        this.activeRefresh$ = null;
-      }),
-      share()
-    );
-
-    return this.activeRefresh$;
-  }
-
-  private initInterval() {
-    this.ngZone.runOutsideAngular(() => {
-      this.intervalId = window.setInterval(() => {
-        this.check();
-      }, CHECK_INTERVAL);
-    });
-  }
-
-  private check() {
-    if (this.hasRefreshToken()) {
-      const expiresAt = this.getExpiresAt();
-      const expiresInMinutes = (expiresAt - Date.now()) / 1000 / 60;
-      if (expiresInMinutes <= REFRESH_TOKEN_MINUTES) {
-        this.ngZone.runOutsideAngular(() => {
-          this.refreshToken();
-        });
-      }
-    } else if (this.isAuthenticated()) {
-      const expiresAt = this.getExpiresAt();
-      const expiresInMinutes = (expiresAt - Date.now()) / 1000 / 60;
-      const maximumInactivity = this.configurationService.getConfiguration().sessionTimeout / 2;
-      if (
-        expiresInMinutes > RENEW_TOKEN_EXPIRATION ||
-        this.activityService.getLastActivityBeforeMinutes() > maximumInactivity
-      ) {
-        return;
-      }
-
-      const lastRenewedInMinutes = this.lastRenewedAt ? (Date.now() - this.lastRenewedAt) / 1000 / 60 : null;
-      if (isNullOrUndefined(lastRenewedInMinutes) || lastRenewedInMinutes > RENEW_TOKEN_MINUTES) {
-        this.lastRenewedAt = Date.now();
-        this.ngZone.runOutsideAngular(() => {
-          this.renewToken();
-        });
-      }
-    } else {
-      this.redirectOnUnauthorized();
-    }
-  }
-
-  private redirectOnUnauthorized() {
-    this.ngZone.run(() => {
-      this.clearLoginData();
-      this.navigateToSessionExpiredPage();
-    });
-  }
-
-  private navigateToSessionExpiredPage() {
-    if (!this.isPathOutsideApp(this.router.url)) {
-      this.router.navigate(['/', 'session-expired'], {
-        queryParams: {
-          redirectUrl: this.router.url,
-        },
-      });
-    }
+    return true;
   }
 
   public getAndClearLoginRedirectPath(): string {
-    const redirectPath = AuthStorage.get(REDIRECT_KEY) || '/';
-    AuthStorage.remove(REDIRECT_KEY);
-    return redirectPath;
+    return consumeReturnPath();
   }
 
   public saveLoginRedirectPath(redirectPath: string) {
     if (!this.isPathOutsideApp(redirectPath)) {
-      AuthStorage.set(REDIRECT_KEY, redirectPath);
+      saveReturnPath(redirectPath);
     }
   }
 
@@ -426,63 +454,19 @@ export class AuthService {
   }
 
   public isPathOutsideApp(redirectPath: string): boolean {
-    const restrictedPaths = ['/agreement', '/logout', '/auth', '/session-expired', '/session'];
+    const restrictedPaths = ['/agreement', '/logout', '/auth', '/session-expired', '/session', '/login-error'];
     return restrictedPaths.some(path => {
       const pathWithOrigin = window.location.origin + this.location.prepareExternalUrl(path);
       return redirectPath.startsWith(path) || redirectPath.startsWith(pathWithOrigin);
     });
   }
-
-  public checkToken(): Observable<boolean> {
-    return this.checkServerResponse().pipe(
-      mergeMap(success => {
-        if (success) {
-          const observable$ = this.hasRefreshToken() ? this.refreshToken$() : this.renewToken$();
-          return observable$.pipe(map(response => !!response));
-        } else if (this.hasRefreshToken()) {
-          return this.refreshToken$().pipe(map(response => !!response));
-        }
-        return of(false);
-      })
-    );
-  }
-
-  private checkServerResponse(): Observable<boolean> {
-    if (this.getAccessToken()) {
-      return this.userService.checkAuthentication().pipe(
-        map(() => true),
-        catchError(error => {
-          if (error instanceof HttpErrorResponse && error.status === 401) {
-            return of(false);
-          }
-          return of(true);
-        })
-      );
-    }
-    return of(false);
-  }
-
-  private _exchangeCode(code: string): Observable<AuthResult> {
-    const params = new HttpParams().set('code', code);
-    return this.httpClient
-      .post<AuthResult>(`${this.authApiPrefix()}/exchange-code`, {}, {params})
-      .pipe(catchError(() => of(null)));
-  }
-
-  private _refreshToken(token: string): Observable<AuthResult> {
-    const params = new HttpParams().set('token', token);
-    return this.httpClient
-      .post<AuthResult>(`${this.authApiPrefix()}/refresh`, {}, {params})
-      .pipe(catchError(() => of(null)));
-  }
-
-  private authApiPrefix(): string {
-    return `${this.configurationService.getConfiguration().apiUrl}/rest/auth`;
-  }
 }
 
-interface AuthResult {
-  refreshToken: string;
-  accessToken: string;
-  expiresIn: number;
+// the storage is not accessible in some embedded contexts
+function safeSessionStorage(): Storage {
+  try {
+    return window.sessionStorage;
+  } catch (e) {
+    return null;
+  }
 }

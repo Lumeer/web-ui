@@ -1,0 +1,18 @@
+.button-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 0;
+
+  button {
+    border-radius: 0;
+    height: 3.625rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+a.footer-area {
+  display: block;
+  height: 3.625rem;
+  line-height: 2.875rem;
+}

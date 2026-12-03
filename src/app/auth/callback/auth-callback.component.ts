@@ -22,7 +22,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 
 import {Store} from '@ngrx/store';
 
-import {map, take} from 'rxjs/operators';
+import {take} from 'rxjs/operators';
 
 import {ConfigurationService} from '../../configuration/configuration.service';
 import {AppState} from '../../core/store/app.state';
@@ -54,12 +54,14 @@ export class AuthCallbackComponent implements OnInit, AfterViewChecked {
   public ngOnInit() {
     this.store$.dispatch(new ModalsAction.Hide());
 
-    this.route.queryParamMap
-      .pipe(
-        take(1),
-        map(params => params.get('code'))
-      )
-      .subscribe(code => this.authService.onAuthenticated(code));
+    this.route.queryParamMap.pipe(take(1)).subscribe(params => {
+      void this.authService.handleLoginCallback({
+        code: params.get('code'),
+        state: params.get('state'),
+        error: params.get('error'),
+        errorDescription: params.get('error_description'),
+      });
+    });
   }
 
   public ngAfterViewChecked() {

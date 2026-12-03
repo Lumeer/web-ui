@@ -1,0 +1,33 @@
+<div class="background-overlay"></div>
+<div class="card border-light mb-3">
+  <div class="card-header">
+    <lumeer-logo [height]="48" text="Lumeer">
+    </lumeer-logo>
+  </div>
+  <div class="card-body" *ngIf="framed">
+    <p i18n="@@auth.login.frame.message">
+      Lumeer cannot log you in inside another page. Open it in its own tab.
+    </p>
+    <a class="btn btn-success footer-area" [href]="applicationUrl" target="_blank" rel="noopener noreferrer">
+      <span class="text-uppercase" i18n="@@auth.login.frame.open">Open Lumeer in a new tab</span>&nbsp;<i class="fa fa-external-link"></i>
+    </a>
+  </div>
+  <div class="card-body" *ngIf="!framed">
+    <p i18n="@@auth.login.error.denied" *ngIf="accessDenied">
+      The login was not allowed for this account.
+    </p>
+    <p i18n="@@auth.login.error.general" *ngIf="!accessDenied">
+      We could not log you in. Please try again.
+    </p>
+    <p class="small text-muted text-break" *ngIf="description">{{description}}</p>
+
+    <div class="footer-area button-area mt-4">
+      <button class="btn btn-outline-secondary text-uppercase" [disabled]="redirecting" (click)="onSwitchUser()">
+        <span i18n="@@auth.login.error.switch">Sign in as someone else</span>
+      </button>
+      <button class="btn btn-success text-uppercase" [disabled]="redirecting" (click)="onTryAgain()">
+        <span i18n="@@auth.login.error.retry">Try again</span>
+      </button>
+    </div>
+  </div>
+</div>

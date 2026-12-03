@@ -14288,6 +14288,62 @@
           <context context-type="linenumber">404</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="auth.connection.problem" datatype="html">
+        <source>The connection to the server was lost. You stay logged in, we keep trying to reconnect.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/auth.service.ts</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.logout.failed" datatype="html">
+        <source>We could not log you out, the server cannot be reached. You are still logged in on this device. Please try again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/auth.service.ts</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.login.frame.message" datatype="html">
+        <source>Lumeer cannot log you in inside another page. Open it in its own tab.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.login.frame.open" datatype="html">
+        <source>Open Lumeer in a new tab</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.login.error.denied" datatype="html">
+        <source>The login was not allowed for this account.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.login.error.general" datatype="html">
+        <source>We could not log you in. Please try again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.login.error.switch" datatype="html">
+        <source>Sign in as someone else</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.login.error.retry" datatype="html">
+        <source>Try again</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>
