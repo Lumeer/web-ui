@@ -16,9 +16,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Locator, Page, expect, test} from '@playwright/test';
+import {Locator, Page} from '@playwright/test';
 
 import {prepareTableViaApi} from './utils/helpers';
+import {expect, test} from './utils/test';
 
 test.describe.configure({mode: 'serial'});
 

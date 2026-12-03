@@ -18,10 +18,47 @@
  */
 import {Configuration} from '../../../environments/configuration-type';
 
+/**
+ * Tells whether the url points to the given engine: the same origin and a path inside the base path.
+ * A plain prefix test is not enough, a host or a path that merely starts with the engine's would pass it.
+ */
+export function isUrlWithin(url: string, baseUrl: string): boolean {
+  const parsedUrl = parseUrl(url);
+  const parsedBase = parseUrl(baseUrl);
+  if (!parsedUrl || !parsedBase || parsedUrl.origin !== parsedBase.origin) {
+    return false;
+  }
+
+  const basePath = parsedBase.pathname.replace(/\/+$/, '');
+  return parsedUrl.pathname === basePath || parsedUrl.pathname.startsWith(`${basePath}/`);
+}
+
+function parseUrl(url: string): URL {
+  if (!url) {
+    return null;
+  }
+  try {
+    return new URL(url, document.baseURI);
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * The engine of this environment, the only one that gets the access token.
+ */
+export function isApiUrl(url: string, configuration: Configuration): boolean {
+  return isUrlWithin(url, configuration.apiUrl);
+}
+
+/**
+ * The engine of this environment or the production one (public templates). Both get the informative headers,
+ * the production engine never gets the access token.
+ */
 export function isBackendUrl(url: string, configuration: Configuration): boolean {
-  return url.startsWith(configuration.apiUrl) || url.startsWith(configuration.apiProdUrl);
+  return isApiUrl(url, configuration) || isUrlWithin(url, configuration.apiProdUrl);
 }
 
 export function isAuthUrl(url: string, configuration: Configuration): boolean {
-  return url.startsWith(`${configuration.apiUrl}/auth`);
+  return isUrlWithin(url, `${configuration.apiUrl}/rest/auth`);
 }

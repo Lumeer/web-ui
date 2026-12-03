@@ -19,9 +19,6 @@
 import {Injectable} from '@angular/core';
 import {ActivatedRouteSnapshot, RouterStateSnapshot} from '@angular/router';
 
-import {Observable, of} from 'rxjs';
-import {tap} from 'rxjs/operators';
-
 import {ConfigurationService} from '../configuration/configuration.service';
 import {AuthService} from './auth.service';
 
@@ -34,18 +31,28 @@ export class AuthGuard {
     private configurationService: ConfigurationService
   ) {}
 
-  public canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
+  public canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean> {
     return this.isAuthenticated(state);
   }
 
-  public canActivateChild(childRoute: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
+  public canActivateChild(childRoute: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean> {
     return this.isAuthenticated(state);
   }
 
-  private isAuthenticated(state: RouterStateSnapshot): Observable<boolean> {
-    if (this.configurationService.getConfiguration().auth && !this.authService.isAuthenticated()) {
-      return this.authService.checkToken().pipe(tap(valid => !valid && this.authService.login(state.url)));
+  private async isAuthenticated(state: RouterStateSnapshot): Promise<boolean> {
+    if (!this.configurationService.getConfiguration().auth) {
+      return true;
     }
-    return of(true);
+
+    // waits until it is known, an engine that cannot be reached never sends the user to the login
+    const session = await this.authService.ensureSession();
+    if (session === 'signedIn') {
+      return true;
+    }
+
+    if (session !== 'expired' || !this.authService.navigateToSessionExpiredPage(state.url)) {
+      this.authService.login(state.url);
+    }
+    return false;
   }
 }

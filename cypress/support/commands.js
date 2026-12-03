@@ -2,9 +2,6 @@ import {SessionType} from '../../src/app/auth/common/session-type';
 import './commands/rest.commands.js';
 import './commands/visit.commands.js';
 
-const ACCESS_TOKEN_KEY = 'auth_access_token';
-const EXPIRES_AT_KEY = 'auth_expires_at';
-
 const auth0Url = () => `https://${Cypress.env('auth0Domain')}`;
 
 // Auth0 always asks for consent when redirect_uri is localhost, so the login flow is done via HTTP requests
@@ -32,7 +29,8 @@ Cypress.Commands.add('requestAuthorizationCode', () => {
           client_id: Cypress.env('auth0ClientId'),
           response_type: 'code',
           redirect_uri: redirectUri,
-          scope: 'openid profile email',
+          // offline_access: the engine keeps the login session by the refresh token
+          scope: 'openid profile email offline_access',
           audience: Cypress.env('engineServer'),
           login_ticket: response.body.login_ticket,
           state: String(Date.now()),
@@ -75,55 +73,73 @@ function followAuth0Redirects(location, remaining = 5) {
     .then(response => followAuth0Redirects(response.headers.location, remaining - 1));
 }
 
+// Signs in the way the application does: the engine exchanges the code, keeps the refresh token in its HttpOnly
+// cookie and returns only the access token. Nothing is put into script-readable cookies; the application finds
+// the login session by the cookie when it starts. Yields whether a new login was made (and not a cached one).
 Cypress.Commands.add('login', () => {
-  const lumeerAuth = window['lumeerAuth'];
-  if (lumeerAuth) {
-    // restore tokens from previous login
-    const {authAccessToken, authExpiresAt} = lumeerAuth;
-    Cypress.env('authAccessToken', authAccessToken);
-    cy.setCookie(ACCESS_TOKEN_KEY, authAccessToken);
-    cy.setCookie(EXPIRES_AT_KEY, authExpiresAt);
-  } else {
-    // we will skip session type screen
-    cy.setCookie('auth_session_handling', SessionType.NeverAsk);
-    // login via auth0 API and exchange the code for tokens the same way the app does
-    cy.requestAuthorizationCode()
-      .then(code =>
-        cy.request({
-          method: 'POST',
-          url: `${Cypress.env('engineUrl')}rest/auth/exchange-code`,
-          qs: {code},
-        })
-      )
-      .then(response => {
-        const {accessToken, expiresIn} = response.body;
-        expect(accessToken || '', 'access token').not.to.be.empty;
+  let loggedInNow = false;
 
-        const authExpiresAt = String(new Date().getTime() + expiresIn * 1000);
-        Cypress.env('authAccessToken', accessToken);
-        cy.setCookie(ACCESS_TOKEN_KEY, accessToken);
-        cy.setCookie(EXPIRES_AT_KEY, authExpiresAt);
-        window['lumeerAuth'] = {authAccessToken: accessToken, authExpiresAt};
+  cy.session(
+    'lumeer-login',
+    () => {
+      loggedInNow = true;
+      // we will skip session type screen
+      cy.setCookie('auth_session_handling', SessionType.NeverAsk);
+      cy.requestAuthorizationCode().then(code => exchangeCode(code));
+    },
+    {
+      // the cached cookie is the one of the login; when the engine no longer takes it (the refresh token was
+      // rotated meanwhile), the login is made again. It also yields the access token for the REST commands.
+      validate: () =>
+        authRequest('refresh', {}, false).then(response => {
+          expect(response.status, 'refresh of the login session').to.eq(200);
+          rememberAccessToken(response);
+        }),
+    }
+  );
 
-        // the first authenticated request initializes a new user (incl. demo workspace) on the engine,
-        // it has to be a read like in the app, otherwise a following user update could overwrite it
-        cy.request({
-          url: `${Cypress.env('engineUrl')}rest/users/current`,
-          auth: {bearer: accessToken},
-        });
-      });
-  }
+  return cy.wrap(null, {log: false}).then(() => loggedInNow);
 });
 
+function authRequest(endpoint, body, failOnStatusCode = true) {
+  return cy.request({
+    failOnStatusCode,
+    method: 'POST',
+    url: `${Cypress.env('engineUrl')}rest/auth/${endpoint}`,
+    // the header marks the cookie-based shape of the call, the origin must be on the allow-list of the engine
+    headers: {'X-Lumeer-Auth': '1', Origin: new URL(Cypress.config('baseUrl')).origin},
+    body,
+  });
+}
+
+function rememberAccessToken(response) {
+  const {accessToken} = response.body;
+  expect(accessToken || '', 'access token').not.to.be.empty;
+  expect(response.body.refreshToken, 'refresh token in the response').to.be.undefined;
+  Cypress.env('authAccessToken', accessToken);
+  return accessToken;
+}
+
+function exchangeCode(code) {
+  return authRequest('exchange-code', {code}).then(response => {
+    const accessToken = rememberAccessToken(response);
+
+    // the first authenticated request initializes a new user (incl. demo workspace) on the engine,
+    // it has to be a read like in the app, otherwise a following user update could overwrite it
+    cy.request({
+      url: `${Cypress.env('engineUrl')}rest/users/current`,
+      auth: {bearer: accessToken},
+    });
+  });
+}
+
 Cypress.Commands.add('loginAndDismissAgreement', () => {
-  const lumeerAuth = window['lumeerAuth'];
-
-  cy.login();
-
-  if (!lumeerAuth) {
-    cy.dismissAgreement();
-    cy.dismissOnboardingVideo();
-  }
+  cy.login().then(loggedInNow => {
+    if (loggedInNow) {
+      cy.dismissAgreement();
+      cy.dismissOnboardingVideo();
+    }
+  });
 });
 
 Cypress.Commands.add('dismissAgreement', () => {
@@ -153,30 +169,4 @@ Cypress.Commands.add('waitForModalShown', () => {
 
 Cypress.Commands.add('waitForModalHidden', () => {
   cy.get('modal-container').should('not.exist');
-});
-
-Cypress.Commands.add('waitForLogin', () => {
-  const interval = 500;
-  const timeout = 30000;
-  let retries = Math.floor(timeout / interval);
-
-  const check = result => {
-    if (result) {
-      return result;
-    }
-    if (retries < 1) {
-      throw new Error('Waiting for login expired');
-    }
-    console.log('checking', retries);
-    cy.wait(interval, {log: false}).then(() => {
-      retries--;
-      return resolveValue();
-    });
-  };
-
-  const resolveValue = () => {
-    return cy.getCookie(ACCESS_TOKEN_KEY).then(cookie => check(cookie?.value));
-  };
-
-  return resolveValue();
 });

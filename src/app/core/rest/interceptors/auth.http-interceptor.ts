@@ -18,75 +18,88 @@
  */
 import {HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {Router} from '@angular/router';
 
-import {EMPTY, Observable, mergeMap, throwError} from 'rxjs';
+import {EMPTY, Observable, from, mergeMap, throwError} from 'rxjs';
 import {catchError} from 'rxjs/operators';
 
-import {AuthService} from '../../../auth/auth.service';
+import {SessionCoordinatorService} from '../../../auth/session-coordinator.service';
 import {ConfigurationService} from '../../../configuration/configuration.service';
-import {isAuthUrl, isBackendUrl} from '../../api/api.utils';
+import {isApiUrl, isAuthUrl} from '../../api/api.utils';
 
+/**
+ * Adds the access token to the calls of the engine of this environment, and to no other call: neither the
+ * production engine (public templates) nor any other address gets it. The auth endpoints are left alone,
+ * they work with the cookie of the login session.
+ */
 @Injectable()
 export class AuthHttpInterceptor implements HttpInterceptor {
   public constructor(
-    private authService: AuthService,
-    private router: Router,
+    private coordinator: SessionCoordinatorService,
     private configurationService: ConfigurationService
   ) {}
 
   public intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const configuration = this.configurationService.getConfiguration();
-    if (!configuration.auth || !isBackendUrl(request.url, configuration) || isAuthUrl(request.url, configuration)) {
+    if (!configuration.auth || !isApiUrl(request.url, configuration) || isAuthUrl(request.url, configuration)) {
       return next.handle(request);
     }
 
-    const authRequest = request.clone({
-      setHeaders: {
-        Authorization: `Bearer ${this.authService.getAccessToken()}`,
-      },
-      withCredentials: true,
-    });
-    return next.handle(authRequest).pipe(
-      catchError(error => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          if (this.authService.hasRefreshToken()) {
-            return this.authService.refreshToken$().pipe(
-              mergeMap(result => {
-                if (result) {
-                  return next.handle(
-                    request.clone({
-                      setHeaders: {
-                        Authorization: `Bearer ${result.accessToken}`,
-                      },
-                      withCredentials: true,
-                    })
-                  );
-                }
-
-                return this.handleError(error, request);
-              })
-            );
-          }
-          return this.handleError(error, request);
+    // a request issued while the session is being found out waits for the token
+    return from(this.coordinator.tokenForRequest()).pipe(
+      mergeMap(token => {
+        if (!token) {
+          return this.withoutSession(request);
         }
-        return throwError(error);
+
+        return next.handle(withToken(request, token)).pipe(
+          catchError(error => {
+            if (error instanceof HttpErrorResponse && error.status === 401) {
+              return this.retryWithNewToken(request, next, token, error);
+            }
+            return throwError(() => error);
+          })
+        );
       })
     );
   }
 
-  private handleError(error: any, request: HttpRequest<any>): Observable<any> {
-    if (this.authService.isAuthenticated() && shouldProcessLogin(request.url)) {
-      this.authService.login(this.router.url);
-    }
-    if (shouldProcessLogin(request.url)) {
-      return EMPTY;
-    }
+  // one refresh and one retry; the error goes to the caller when there is no other token or the retry fails too
+  private retryWithNewToken(
+    request: HttpRequest<any>,
+    next: HttpHandler,
+    refusedToken: string,
+    error: HttpErrorResponse
+  ): Observable<HttpEvent<any>> {
+    return from(this.coordinator.refreshAfterUnauthorized(refusedToken)).pipe(
+      mergeMap(token => {
+        if (token) {
+          return next.handle(withToken(request, token));
+        }
+        // the caller must learn about it; a request that silently never answers leaves the page waiting forever
+        return throwError(() => error);
+      })
+    );
+  }
 
-    return throwError(error);
+  // the user is not signed in, the request is never sent with an empty token
+  private withoutSession(request: HttpRequest<any>): Observable<HttpEvent<any>> {
+    if (isSessionCheck(request.url)) {
+      return throwError(() => new HttpErrorResponse({status: 401, url: request.url}));
+    }
+    return EMPTY;
   }
 }
 
-function shouldProcessLogin(url: string): boolean {
-  return !url.endsWith('/users/check');
+function withToken(request: HttpRequest<any>, token: string): HttpRequest<any> {
+  return request.clone({
+    setHeaders: {
+      Authorization: `Bearer ${token}`,
+    },
+    // the engine keeps the verified token in its own session
+    withCredentials: true,
+  });
+}
+
+function isSessionCheck(url: string): boolean {
+  return url.endsWith('/users/check');
 }

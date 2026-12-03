@@ -22,7 +22,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 
 import {Store} from '@ngrx/store';
 
-import {BehaviorSubject, Observable, timer} from 'rxjs';
+import {BehaviorSubject} from 'rxjs';
 import {map, take, tap} from 'rxjs/operators';
 
 import {ConfigurationService} from '../../configuration/configuration.service';
@@ -30,6 +30,7 @@ import {AppState} from '../../core/store/app.state';
 import {ModalsAction} from '../../core/store/modals/modals.action';
 import {ProjectsAction} from '../../core/store/projects/projects.action';
 import {AuthService} from '../auth.service';
+import {SessionCoordinatorService} from '../session-coordinator.service';
 import {SessionService} from '../session.service';
 
 @Component({
@@ -42,7 +43,7 @@ export class SessionExpiredComponent implements OnInit {
   public readonly sessionTimeout;
 
   public redirecting$ = new BehaviorSubject(false);
-  public isAuthenticated$: Observable<boolean>;
+  public timedOut: boolean;
 
   private redirectUrl: string;
 
@@ -52,6 +53,7 @@ export class SessionExpiredComponent implements OnInit {
     private store$: Store<AppState>,
     private sessionService: SessionService,
     private authService: AuthService,
+    private coordinator: SessionCoordinatorService,
     private router: Router,
     private configurationService: ConfigurationService
   ) {
@@ -60,14 +62,10 @@ export class SessionExpiredComponent implements OnInit {
 
   public ngOnInit() {
     this.store$.dispatch(new ModalsAction.Hide());
-    this.bindAuthenticated();
+    this.timedOut = this.coordinator.getEndReason() === 'timeout';
     this.disableBackButton();
     this.clearStore();
     this.bindRedirectUrl();
-  }
-
-  private bindAuthenticated() {
-    this.isAuthenticated$ = timer(0, 3000).pipe(map(() => this.authService.isAuthenticated()));
   }
 
   private disableBackButton() {
@@ -91,16 +89,14 @@ export class SessionExpiredComponent implements OnInit {
       .subscribe(redirectUrl => (this.redirectUrl = redirectUrl));
   }
 
-  public onContinue() {
+  public async onContinue() {
     this.redirecting$.next(true);
 
-    this.authService.checkToken().subscribe(valid => {
-      if (valid) {
-        this.sessionService.init();
-        this.router.navigateByUrl(this.redirectUrl);
-      } else {
-        this.authService.login(this.redirectUrl);
-      }
-    });
+    if (await this.authService.checkToken()) {
+      this.sessionService.init();
+      this.router.navigateByUrl(this.redirectUrl);
+    } else {
+      this.authService.login(this.redirectUrl);
+    }
   }
 }

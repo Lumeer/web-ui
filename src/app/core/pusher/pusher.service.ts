@@ -28,7 +28,7 @@ import {catchError, distinctUntilChanged, filter, first, map, take, withLatestFr
 
 import {isNotNullOrUndefined} from '@lumeer/utils';
 
-import {AuthService} from '../../auth/auth.service';
+import {SessionCoordinatorService} from '../../auth/session-coordinator.service';
 import {ConfigurationService} from '../../configuration/configuration.service';
 import {userCanReadAllInOrganization, userCanReadAllInWorkspace} from '../../shared/utils/permission.utils';
 import {OrganizationService, ProjectService} from '../data-service';
@@ -112,7 +112,7 @@ export class PusherService implements OnDestroy {
 
   constructor(
     private store$: Store<AppState>,
-    private authService: AuthService,
+    private coordinator: SessionCoordinatorService,
     private organizationService: OrganizationService,
     private projectService: ProjectService,
     private notificationService: NotificationService,
@@ -154,14 +154,17 @@ export class PusherService implements OnDestroy {
       map(user => user.id),
       distinctUntilChanged()
     );
-    const accessToken$ = this.authService.getAccessToken$().pipe(filter(token => !!token));
-
-    combineLatest([userId$, accessToken$])
-      .pipe(filter(([userId, accessToken]) => !!userId && !!accessToken))
-      .subscribe(([userId, accessToken]) => this.subscribePusher(userId, accessToken));
+    // the client follows the login session, not the token: a refreshed token never rebuilds it
+    combineLatest([userId$, this.coordinator.signedIn$]).subscribe(([userId, signedIn]) => {
+      if (userId && signedIn) {
+        this.subscribePusher(userId);
+      } else {
+        this.unsubscribe();
+      }
+    });
   }
 
-  private subscribePusher(userId: string, accessToken: string) {
+  private subscribePusher(userId: string) {
     this.unsubscribe();
 
     Pusher.logToConsole = !this.configurationService.getConfiguration().pusherLogDisabled;
@@ -170,9 +173,8 @@ export class PusherService implements OnDestroy {
       channelAuthorization: {
         endpoint: `${this.configurationService.getConfiguration().apiUrl}/rest/pusher`,
         transport: 'ajax',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+        // read at the moment of each authorisation, so it is always the current token
+        headersProvider: () => ({Authorization: `Bearer ${this.coordinator.getAccessToken()}`}),
       },
     });
 
@@ -205,8 +207,13 @@ export class PusherService implements OnDestroy {
   private bindPusherErrors() {
     this.channel.bind('pusher:subscription_error', data => {
       if (data.status === 401) {
+        const refusedToken = this.coordinator.getAccessToken();
         this.unsubscribe();
-        this.authService.refreshToken();
+        this.coordinator.refreshAfterUnauthorized(refusedToken).then(token => {
+          if (token && this.user) {
+            this.subscribePusher(this.user.id);
+          }
+        });
       }
     });
   }

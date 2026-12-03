@@ -22,6 +22,7 @@ import {SharedModule} from '../shared/shared.module';
 import {AgreementComponent} from './agreement/agreement.component';
 import {AuthRoutingModule} from './auth-routing.module';
 import {AuthCallbackComponent} from './callback/auth-callback.component';
+import {LoginErrorComponent} from './login-error/login-error.component';
 import {LogoutComponent} from './logout/logout.component';
 import {SessionExpiredComponent} from './session-expired/session-expired.component';
 import {SessionTypeComponent} from './session-type/session-type.component';
@@ -31,6 +32,7 @@ import {SessionTypeGuard} from './session-type/session-type.guard';
   imports: [AuthRoutingModule, SharedModule],
   declarations: [
     AuthCallbackComponent,
+    LoginErrorComponent,
     LogoutComponent,
     AgreementComponent,
     SessionExpiredComponent,

@@ -21,6 +21,7 @@ import {Injectable} from '@angular/core';
 import {Store} from '@ngrx/store';
 
 import {AuthService} from '../../auth/auth.service';
+import {SessionService} from '../../auth/session.service';
 import {ConfigurationService} from '../../configuration/configuration.service';
 import {AppState} from '../store/app.state';
 import {ProjectsAction} from '../store/projects/projects.action';
@@ -33,6 +34,7 @@ export class SleepDetectionService {
   constructor(
     private store$: Store<AppState>,
     private authService: AuthService,
+    private sessionService: SessionService,
     private configurationService: ConfigurationService
   ) {
     if (this.configurationService.getConfiguration().auth) {
@@ -43,10 +45,28 @@ export class SleepDetectionService {
   private setupWorker() {
     const worker = new Worker('sleep-detection.js');
     worker.onmessage = event => {
-      if (event.data.type === 'wakeup' && this.shouldRefreshWorkspace()) {
-        this.syncData(event.data.elapsedMs);
+      if (event.data.type === 'wakeup') {
+        this.onWakeUp(event.data.elapsedMs);
       }
     };
+  }
+
+  /**
+   * The order matters: first the inactivity limit, then a valid token (it waits for the network, which is often
+   * not there yet right after the wake-up), and only then the data.
+   */
+  public async onWakeUp(elapsedMs: number): Promise<void> {
+    if (this.authService.isCurrentPathOutsideApp() || !this.authService.isAuthenticated()) {
+      return;
+    }
+    if (await this.sessionService.check()) {
+      return;
+    }
+    if ((await this.authService.ensureSession()) !== 'signedIn') {
+      return;
+    }
+
+    this.syncData(elapsedMs);
   }
 
   private syncData(elapsedMs: number) {
@@ -65,12 +85,5 @@ export class SleepDetectionService {
       return minutes > 0 ? `${hours} hours and ${minutes} minutes` : `${hours} hours`;
     }
     return `${elapsedMinutes} minutes`;
-  }
-
-  private shouldRefreshWorkspace(): boolean {
-    if (this.authService.isCurrentPathOutsideApp()) {
-      return false;
-    }
-    return this.authService.isAuthenticated() || this.authService.hasRefreshToken();
   }
 }
