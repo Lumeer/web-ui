@@ -38,8 +38,8 @@ export class LoginErrorComponent implements OnInit {
   public accessDenied: boolean;
   public description: string;
   public redirecting: boolean;
+  public userNotLoaded: boolean;
 
-  private userNotLoaded: boolean;
   private returnPath: string;
   public applicationUrl: string;
 

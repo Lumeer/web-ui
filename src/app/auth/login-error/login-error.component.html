@@ -16,14 +16,18 @@
     <p i18n="@@auth.login.error.denied" *ngIf="accessDenied">
       The login was not allowed for this account.
     </p>
-    <p i18n="@@auth.login.error.general" *ngIf="!accessDenied">
+    <p i18n="@@auth.login.error.user" *ngIf="userNotLoaded">
+      You are logged in, but we could not load your account. Try again in a moment. If that does not help, log out and log in again.
+    </p>
+    <p i18n="@@auth.login.error.general" *ngIf="!accessDenied && !userNotLoaded">
       We could not log you in. Please try again.
     </p>
     <p class="small text-muted text-break" *ngIf="description">{{description}}</p>
 
     <div class="footer-area button-area mt-4">
       <button class="btn btn-outline-secondary text-uppercase" [disabled]="redirecting" (click)="onSwitchUser()">
-        <span i18n="@@auth.login.error.switch">Sign in as someone else</span>
+        <span i18n="@@auth.login.error.relogin" *ngIf="userNotLoaded">Log out and log in again</span>
+        <span i18n="@@auth.login.error.switch" *ngIf="!userNotLoaded">Sign in as someone else</span>
       </button>
       <button class="btn btn-success text-uppercase" [disabled]="redirecting" (click)="onTryAgain()">
         <span i18n="@@auth.login.error.retry">Try again</span>

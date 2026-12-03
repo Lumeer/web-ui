@@ -9730,6 +9730,18 @@
           <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
           <context context-type="linenumber">1</context>
         </context-group>
+      </trans-unit><trans-unit id="auth.login.error.user" datatype="html">
+        <source>You are logged in, but we could not load your account. Try again in a moment. If that does not help, log out and log in again.</source><target state="translated">Be van jelentkezve, de a fiókját nem sikerült betölteni. Próbálja újra egy pillanat múlva. Ha ez nem segít, jelentkezzen ki, majd jelentkezzen be újra.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit><trans-unit id="auth.login.error.relogin" datatype="html">
+        <source>Log out and log in again</source><target state="translated">Kijelentkezés és újbóli bejelentkezés</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
       </trans-unit></body>
 	</file>
 </xliff>
