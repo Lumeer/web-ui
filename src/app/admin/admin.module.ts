@@ -28,7 +28,6 @@ import {UsersModule} from '../shared/users/users.module';
 import {AdminRoutingModule} from './admin-routing.module';
 import {AdminComponent} from './admin.component';
 import {AdminCleanupComponent} from './cleanup/admin-cleanup.component';
-import {AdminMigrationComponent} from './migration/admin-migration.component';
 import {AdminOrganizationComponent} from './organization/admin-organization.component';
 import {AdminLicensesComponent} from './organization/licenses/admin-licenses.component';
 import {AdminLicenseModalComponent} from './organization/licenses/modal/admin-license-modal.component';
@@ -62,7 +61,6 @@ import {AdminUserCleanupComponent} from './user-cleanup/admin-user-cleanup.compo
     AdminOrphansComponent,
     AdminUserCleanupComponent,
     AdminJobStatusComponent,
-    AdminMigrationComponent,
     AdminOrganizationsComponent,
     AdminOrganizationComponent,
     AdminLicensesComponent,
