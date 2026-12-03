@@ -24,10 +24,10 @@ import * as d3Zoom from 'd3-zoom';
 
 import {deepObjectsEquals, isNotNullOrUndefined} from '@lumeer/utils';
 
-import {MimeType} from '../../../../../../core/model/mime-type';
 import {MapImageData, MapMarkerProperties, MapPosition} from '../../../../../../core/store/maps/map.model';
 import {deepArrayEquals} from '../../../../../../shared/utils/array.utils';
 import {objectValues} from '../../../../../../shared/utils/common.utils';
+import {createMapMarkerPopupContent, createMapPopupMenuItem} from '../../map-popup.utils';
 import {
   Position,
   Rectangle,
@@ -81,11 +81,8 @@ export class SvgImageMap {
   }
 
   private initImage(markers: MapMarkerProperties[]) {
-    if (this.currentData.mimeType === MimeType.Svg) {
-      this.svgImageWrapper = this.initSvgImage();
-    } else {
-      this.svgImageWrapper = this.initOtherImage();
-    }
+    // every image type (SVG included) is drawn through an image element, where a file cannot run script
+    this.svgImageWrapper = this.initImageElement();
 
     this.clearMarkers(true);
     this.svgMarkersWrapper = this.createSvgWrapper();
@@ -206,16 +203,12 @@ export class SvgImageMap {
   private showMarkerPopup(marker: MapMarkerProperties) {
     this.hideMarkerPopup();
 
-    const html = marker.displayValue
-      ? `<div>${marker.displayValue}</div>${marker.positionValue}`
-      : marker.positionValue;
-
     const markerContainer = this.findMarkerContainer(marker);
     const translate = this.getCurrentTranslate();
 
     const popupWrapper = document.createElement('div');
     popupWrapper.classList.add('popup-wrapper');
-    popupWrapper.innerHTML = html;
+    popupWrapper.appendChild(createMapMarkerPopupContent(marker));
     popupWrapper.style.top = `${+markerContainer.attr('y') + translate.y + +markerContainer.attr('height') + 10}px`;
     popupWrapper.style.left = `${+markerContainer.attr('x') + translate.x + +markerContainer.attr('width') / 2}px`;
     this.element.nativeElement.appendChild(popupWrapper);
@@ -231,11 +224,13 @@ export class SvgImageMap {
     this.hideMenu();
 
     const title = $localize`:@@map.popup.title.create:Create Record`;
-    const html = `<div class="popup-content"><div class="dropdown-item cursor-pointer user-select-none border-radius-small">${title}</div></div>`;
+    const content = document.createElement('div');
+    content.classList.add('popup-content');
+    content.appendChild(createMapPopupMenuItem(title));
 
     this.menuWrapper = document.createElement('div');
     this.menuWrapper.classList.add('popup-wrapper', 'p-0');
-    this.menuWrapper.innerHTML = html;
+    this.menuWrapper.appendChild(content);
 
     this.svgWrapper.addEventListener('contextmenu', event => {
       const rectangle = this.computeImageRectangle();
@@ -321,16 +316,6 @@ export class SvgImageMap {
     }
   }
 
-  private initSvgImage(): SVGElement {
-    this.removeSvgImage();
-
-    const document = new DOMParser().parseFromString(this.currentData.data, 'image/svg+xml');
-    this.svgImage = document.childNodes.item(0) as SVGElement;
-    this.setSvgImageRectangle();
-
-    return this.createSvgWrapper(this.svgImage);
-  }
-
   private setSvgImageRectangle() {
     const bounds = this.computeImageRectangle();
     this.svgImage.setAttribute(
@@ -341,10 +326,6 @@ export class SvgImageMap {
     this.svgImage.setAttribute('height', String(bounds.height));
     this.svgImage.setAttribute('x', String(bounds.x));
     this.svgImage.setAttribute('y', String(bounds.y));
-
-    if (this.currentData?.mimeType === MimeType.Svg) {
-      this.svgImage.setAttribute('viewBox', `0 0 ${this.currentData.width} ${this.currentData.height}`);
-    }
   }
 
   private removeSvgImage() {
@@ -363,7 +344,7 @@ export class SvgImageMap {
     return group;
   }
 
-  private initOtherImage(): SVGElement {
+  private initImageElement(): SVGElement {
     this.removeSvgImage();
 
     this.svgImage = document.createElementNS('http://www.w3.org/2000/svg', 'image');

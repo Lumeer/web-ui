@@ -72,7 +72,7 @@ import {SelectItemWithConstraintFormatter} from '../../../../shared/select/selec
 import {constraintContainsHoursInConfig, subtractDatesToDurationCountsMap} from '../../../../shared/utils/date.utils';
 import {Translation} from '../../../../shared/utils/translation';
 import {GanttPerspectiveConfiguration} from '../../perspective-configuration';
-import {GanttChartConverter, GanttTaskMetadata} from '../util/gantt-chart-converter';
+import {GanttChartConverter, GanttTaskMetadata, ganttSwimlaneSaveValue} from '../util/gantt-chart-converter';
 import {
   canCreateTaskByStemConfig,
   checkOrTransformGanttConfig,
@@ -339,7 +339,7 @@ export class GanttChartTasksComponent implements OnInit, OnChanges {
           const dataResource = this.getDataResource(metadata.swimlanesDataResourcesIds[i], category.resourceType);
           if (dataResource) {
             const data = this.getPatchData(patchData, dataResource, category);
-            this.patchCategory(task.swimlanes[i].value || task.swimlanes[i].title, category, data, dataResource);
+            this.patchCategory(ganttSwimlaneSaveValue(task.swimlanes[i]), category, data, dataResource);
           }
         }
       }

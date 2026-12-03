@@ -24,6 +24,7 @@ import {isNotNullOrUndefined, uniqueValues} from '@lumeer/utils';
 import {ChartAxisType} from '../../../../../core/store/charts/chart';
 import {ChartDataSet} from '../../data/convertor/chart-data';
 import {PlotMaker, PlotlyChartData} from './plot-maker';
+import {escapePlotText} from './plot-text.utils';
 
 const MAX_COLUMNS = 3;
 const HORIZONTAL_SPACING = 0.04;
@@ -89,12 +90,12 @@ export class PiePlotMaker extends PlotMaker {
     set.points
       .filter(point => isNotNullOrUndefined(point.x) && isNotNullOrUndefined(point.y))
       .forEach(point => {
-        labels.push(point.xTitle);
+        labels.push(escapePlotText(point.xTitle));
         values.push(point.y);
         colors.push(point.color);
       });
 
-    const data = {...dataStyle, labels, values, name: set.name};
+    const data = {...dataStyle, labels, values, name: escapePlotText(set.name)};
     if (this.shouldSetColors(colors)) {
       (data.marker as PlotMarker).colors = colors;
     }
@@ -119,7 +120,7 @@ export class PiePlotMaker extends PlotMaker {
         const x = computePieXRange(index, columns);
         const y = computePieYRange(index, rows);
         return {
-          text: `<b>${set.name || ''}</b>`,
+          text: `<b>${escapePlotText(set.name)}</b>`,
           showarrow: false,
           x: x[0] + (x[1] - x[0]) / 2,
           y: y[1] + VERTICAL_SPACING / 2,

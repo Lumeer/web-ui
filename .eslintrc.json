@@ -16,7 +16,7 @@
         "plugin:@typescript-eslint/recommended-requiring-type-checking",
         "plugin:prettier/recommended"
       ],
-      "plugins": ["eslint-plugin-rxjs", "header"],
+      "plugins": ["eslint-plugin-rxjs", "header", "no-unsanitized"],
       "rules": {
         "@typescript-eslint/dot-notation": "off",
         "@typescript-eslint/explicit-member-accessibility": "off",
@@ -65,7 +65,26 @@
         "no-inner-declarations": "off",
         "no-multiple-empty-lines": "error",
         "rxjs/no-internal": "error",
+        "no-unsanitized/property": ["error", {"escape": {"methods": ["sanitizeHtml"]}}],
+        "no-unsanitized/method": ["error", {"escape": {"methods": ["sanitizeHtml"]}}],
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "CallExpression[callee.property.name='setHTML']",
+            "message": "Do not pass markup to setHTML(). Build DOM nodes (setDOMContent) or use setText()."
+          }
+        ],
         "header/header": [2, "company-header.js"]
+      }
+    },
+    {
+      "files": ["src/public-view.js"],
+      "env": {"browser": true},
+      "parserOptions": {"ecmaVersion": 2020},
+      "plugins": ["no-unsanitized"],
+      "rules": {
+        "no-unsanitized/property": "error",
+        "no-unsanitized/method": "error"
       }
     },
     {

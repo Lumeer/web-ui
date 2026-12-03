@@ -24,6 +24,7 @@ import {ChartAxisType} from '../../../../../core/store/charts/chart';
 import {ChartAxisData, ChartDataSet, ChartYAxisType} from '../../data/convertor/chart-data';
 import {AxisDraggablePlotMaker, PointData} from './axis-draggable-plot-maker';
 import {PlotlyChartData} from './plot-maker';
+import {escapePlotText} from './plot-text.utils';
 
 export class BarPlotMaker extends AxisDraggablePlotMaker {
   public createData(): PlotlyChartData[] {
@@ -54,7 +55,7 @@ export class BarPlotMaker extends AxisDraggablePlotMaker {
       traceX.push(point.x);
       traceY.push(point.y);
       colors.push(point.color);
-      texts.push(point.title);
+      texts.push(escapePlotText(point.title));
     });
 
     if (set.yAxisType === ChartAxisType.Y1) {
@@ -65,7 +66,7 @@ export class BarPlotMaker extends AxisDraggablePlotMaker {
       data.marker.line.color = colors;
     }
 
-    set.name && (data['name'] = set.name);
+    set.name && (data['name'] = escapePlotText(set.name));
     data.x = traceX;
     data.y = traceY;
     data.text = texts;

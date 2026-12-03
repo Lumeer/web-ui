@@ -36,7 +36,16 @@ import {
   isValueAggregation,
   userCanEditDataResource,
 } from '@lumeer/data-filters';
-import {isArray, isNotNullOrUndefined, isNullOrUndefined, isNumeric, toNumber, uniqueValues} from '@lumeer/utils';
+import {
+  isArray,
+  isNotNullOrUndefined,
+  isNullOrUndefined,
+  isNumeric,
+  stripTextHtmlTags,
+  toNumber,
+  unescapeHtml,
+  uniqueValues,
+} from '@lumeer/utils';
 
 import {ResourcesPermissions} from '../../../../../core/model/allowed-permissions';
 import {AttributesResourceType, DataResource} from '../../../../../core/model/resource';
@@ -364,7 +373,8 @@ export class ChartDataConverter {
     if (constraint?.type === ConstraintType.Select) {
       const selectConstraint = <SelectConstraint>constraint;
       return (selectConstraint.config?.options || []).map(option => ({
-        title: option.displayValue || option.value,
+        // options are stored escaped, a title is plain text
+        title: unescapeHtml(option.displayValue || option.value),
         value: option.value,
       }));
     }
@@ -582,6 +592,7 @@ export class ChartDataConverter {
     const yConstraint = this.constraintAxisConfig(yAxisConfig);
     const xConstraint = this.constraintAxisConfig(xAxisConfig);
     const sizeConstraint = this.constraintForAxis(yAxisConfig?.size);
+    const nameConstraint = this.constraintForAxis(yAxisConfig?.name);
     const setId = this.yAxisSetId(config, yAxisType);
     const isDataSetDefined = !!yAxisConfig?.name;
     const colorAxis = yAxisConfig?.color;
@@ -602,7 +613,8 @@ export class ChartDataConverter {
       const colorDataResources = dataObject.metaDataResources[DataObjectInfoKeyType.Color] || [];
       const attributeColor = this.dataObjectAggregator.getAttributeColor(colorAxis, colorDataResources);
 
-      const setName = dataObject.groupingObjects?.[0] || this.attributeNameForAxis(yAxis);
+      const groupingName = dataObject.groupingObjects?.[0];
+      const setName = groupingName || this.attributeNameForAxis(yAxis);
       let setIndex: number;
       let axisColor: string;
       if (setsMap[setName]) {
@@ -615,7 +627,7 @@ export class ChartDataConverter {
           : shadeColor(resourceColor, 0.5);
         setsMap[setName] = {
           id: setId,
-          name: setName,
+          name: groupingName ? this.formatSetName(groupingName, nameConstraint) : setName,
           resourceType: yAxis.resourceType,
           points: [],
           draggable: false,
@@ -704,6 +716,21 @@ export class ChartDataConverter {
     };
 
     return {sets, xAxisHelperData, yAxisHelperData};
+  }
+
+  /*
+   * Grouping gives a formatted value, which is HTML (escaped text, rich text or a link).
+   * A name of a data set is plain text as any other title in chart data, it is escaped by the plot makers.
+   */
+  private formatSetName(formattedValue: any, constraint: Constraint): any {
+    switch (constraint?.type) {
+      case ConstraintType.Text:
+        return unescapeHtml(stripTextHtmlTags(String(formattedValue), false));
+      case ConstraintType.Link:
+        return stripTextHtmlTags(String(formattedValue), false);
+      default:
+        return unescapeHtml(formattedValue);
+    }
   }
 
   private formatPointTitleValue(value: any, axis: ChartAxis): any {

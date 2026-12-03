@@ -35,6 +35,7 @@ import {DraggablePlotMaker} from './plot-maker/draggable-plot-maker';
 import {LinePlotMaker} from './plot-maker/line-plot-maker';
 import {PiePlotMaker} from './plot-maker/pie-plot-maker';
 import {DataChange, PlotMaker, PlotlyChartData} from './plot-maker/plot-maker';
+import {escapePlotText} from './plot-maker/plot-text.utils';
 
 export class ChartVisualizer {
   private currentType: ChartType;
@@ -309,13 +310,13 @@ export class ChartVisualizer {
 
 function formatLocaleValue(format: string, data: ChartData, defaultFormat: (value) => string): any {
   if (format === 'xFormatter' && data.xAxisData?.formatter) {
-    return x => data.xAxisData.formatter(x);
+    return x => escapePlotText(data.xAxisData.formatter(x));
   }
   if (format === 'y1Formatter' && data.y1AxisData?.formatter) {
-    return x => data.y1AxisData.formatter(x);
+    return x => escapePlotText(data.y1AxisData.formatter(x));
   }
   if (format === 'y2Formatter' && data.y2AxisData?.formatter) {
-    return x => data.y2AxisData.formatter(x);
+    return x => escapePlotText(data.y2AxisData.formatter(x));
   }
 
   return defaultFormat;

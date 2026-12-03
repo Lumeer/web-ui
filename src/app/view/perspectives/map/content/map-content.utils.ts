@@ -67,10 +67,12 @@ export function createMarkerPropertyFromData(
     findAttribute(data.resource.attributes, defaultAttributeId),
     constraintData
   );
+  // the position is shown as plain text, the display value as (sanitised) HTML
   const positionValue = formatValue(
     data.dataResource,
     findAttribute(data.resource.attributes, data.attributeId),
-    constraintData
+    constraintData,
+    true
   );
 
   return {
@@ -144,10 +146,16 @@ function isMapMarkerChanged(previousMarker: MapMarkerProperties, nextMarker: Map
   return !deepObjectsEquals(previousMarker, nextMarker);
 }
 
-function formatValue(dataResource: DataResource, attribute: Attribute, constraintData: ConstraintData): string {
+function formatValue(
+  dataResource: DataResource,
+  attribute: Attribute,
+  constraintData: ConstraintData,
+  plainText?: boolean
+): string {
   if (!dataResource || !attribute) {
     return '';
   }
   const value = dataResource.data[attribute.id];
-  return (attribute.constraint || new UnknownConstraint()).createDataValue(value, constraintData).preview();
+  const dataValue = (attribute.constraint || new UnknownConstraint()).createDataValue(value, constraintData);
+  return plainText ? dataValue.title() : dataValue.preview();
 }

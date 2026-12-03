@@ -21,6 +21,7 @@ import {Layout, LayoutAxis} from 'plotly.js';
 import {truncate} from '../../../../../shared/utils/string.utils';
 import {ChartAxisData} from '../../data/convertor/chart-data';
 import {PlotMaker} from './plot-maker';
+import {escapePlotText} from './plot-text.utils';
 
 export abstract class TwoDAxisPlotMaker extends PlotMaker {
   public abstract getPoints(): any;
@@ -117,7 +118,7 @@ function createAxisLayout(data: ChartAxisData, formatter: string): Partial<Layou
     }
     if (data.ticks?.length) {
       axis.tickvals = data.ticks.map(t => t.value);
-      axis.ticktext = data.ticks.map(t => formatXValue(t.title));
+      axis.ticktext = data.ticks.map(t => escapePlotText(formatXValue(t.title)));
 
       if (!data.showTicksAsLinear) {
         axis.type = 'category';

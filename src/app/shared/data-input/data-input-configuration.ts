@@ -31,7 +31,6 @@ export interface CommonDataInputConfiguration {
   skipValidation?: boolean;
   inline?: boolean;
   minWidth?: number;
-  resizeToContent?: boolean;
   allowRichText?: boolean;
   delaySaveAction?: boolean;
   inheritColor?: boolean;
