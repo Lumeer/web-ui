@@ -182,9 +182,17 @@ test('Add columns with attribute type', async ({page}) => {
 test('group by', async ({page}) => {
   await page.goto(tableUrl);
 
-  await await page.getByRole('button', {name: 'Group By'}).click();
-  await page.locator('button:has-text("Due to")').hover();
-  await page.getByRole('menuitem', {name: 'Months and years'}).click();
+  // the menu is rebuilt whenever the table data is refreshed, which closes the open submenu;
+  // open it again in such a case instead of waiting for an item that never comes back
+  const groupByButton = page.getByRole('button', {name: 'Group By'});
+  const dueToItem = page.getByRole('menuitem', {name: 'Due to'});
+  await expect(async () => {
+    if (!(await dueToItem.isVisible())) {
+      await groupByButton.click({timeout: 5000});
+    }
+    await dueToItem.hover({timeout: 5000});
+    await page.getByRole('menuitem', {name: 'Months and years'}).click({timeout: 5000});
+  }).toPass({timeout: 120000});
 
   await expect(page.locator('table')).toHaveCount(2);
 
