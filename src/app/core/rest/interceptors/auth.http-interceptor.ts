@@ -63,7 +63,7 @@ export class AuthHttpInterceptor implements HttpInterceptor {
     );
   }
 
-  // one refresh and one retry; an error of the retry goes to the caller as it is
+  // one refresh and one retry; the error goes to the caller when there is no other token or the retry fails too
   private retryWithNewToken(
     request: HttpRequest<any>,
     next: HttpHandler,
@@ -75,7 +75,8 @@ export class AuthHttpInterceptor implements HttpInterceptor {
         if (token) {
           return next.handle(withToken(request, token));
         }
-        return isSessionCheck(request.url) ? throwError(() => error) : EMPTY;
+        // the caller must learn about it; a request that silently never answers leaves the page waiting forever
+        return throwError(() => error);
       })
     );
   }

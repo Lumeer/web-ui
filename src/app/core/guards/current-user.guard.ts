@@ -67,7 +67,7 @@ export class CurrentUserGuard {
 
   private checkStore(state: RouterStateSnapshot): Observable<boolean> {
     return this.authService.isAuthenticated$().pipe(
-      mergeMap(authenticated => (authenticated ? this.selectCurrentUser$() : of(null))),
+      mergeMap(authenticated => (authenticated ? this.selectCurrentUser$(state.url) : of(null))),
       filter(currentUser => isNotNullOrUndefined(currentUser)),
       first(),
       map(user => {
@@ -106,12 +106,15 @@ export class CurrentUserGuard {
     );
   }
 
-  private selectCurrentUser$(): Observable<User> {
+  private selectCurrentUser$(returnPath: string): Observable<User> {
     return this.store$.pipe(
       select(selectCurrentUser),
       tap(currentUser => {
         if (isNullOrUndefined(currentUser)) {
-          this.store$.dispatch(new UsersAction.GetCurrentUser());
+          // without the user the guard would wait forever and the page would stay blank
+          this.store$.dispatch(
+            new UsersAction.GetCurrentUser({onFailure: () => this.authService.showUserLoadError(returnPath)})
+          );
         }
       })
     );

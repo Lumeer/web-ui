@@ -38,6 +38,9 @@ export class LoginErrorComponent implements OnInit {
   public accessDenied: boolean;
   public description: string;
   public redirecting: boolean;
+
+  private userNotLoaded: boolean;
+  private returnPath: string;
   public applicationUrl: string;
 
   public constructor(
@@ -52,12 +55,19 @@ export class LoginErrorComponent implements OnInit {
     this.framed = error.code === 'frame';
     this.accessDenied = error.code === 'access_denied' || error.code === 'unauthorized';
     this.description = error.description;
+    this.userNotLoaded = error.code === 'user';
+    this.returnPath = error.returnPath;
     this.applicationUrl = window.location.origin + window.location.pathname.replace(/login-error\/?$/, '');
   }
 
   public onTryAgain() {
     this.redirecting = true;
-    this.authService.retryLogin();
+    if (this.userNotLoaded) {
+      // the login session is fine, the application only starts again
+      this.authService.reloadApplication(this.returnPath);
+    } else {
+      this.authService.retryLogin();
+    }
   }
 
   public onSwitchUser() {

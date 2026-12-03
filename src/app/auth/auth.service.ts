@@ -67,8 +67,13 @@ export interface LoginCallbackParams {
 }
 
 export interface LoginError {
-  /** the error code of the identity provider, 'frame' for a foreign frame, empty for a failure of our own */
+  /**
+   * the error code of the identity provider, 'frame' for a foreign frame, 'user' when the user is signed in
+   * but the engine does not give their details, empty for another failure of our own
+   */
   code?: string;
+  /** where the user was heading */
+  returnPath?: string;
   /** what the identity provider said, shown as plain text and only for a login this tab has started */
   description?: string;
 }
@@ -276,6 +281,21 @@ export class AuthService {
     this.router.navigate(['/', 'login-error'], {replaceUrl: true});
   }
 
+  /**
+   * The user is signed in, but the application cannot get their details from the engine. Shows a page with
+   * a way out; waiting for the details silently would leave the page blank.
+   */
+  public showUserLoadError(returnPath: string) {
+    this.showLoginError({code: 'user', returnPath: this.isPathOutsideApp(returnPath || '') ? '/' : returnPath});
+  }
+
+  /**
+   * Starts the application again at the given path, with the login session the browser has.
+   */
+  public reloadApplication(path: string) {
+    this.redirect(document.location.origin + this.location.prepareExternalUrl(path || '/'));
+  }
+
   public getLoginError(): LoginError {
     return this.loginError || {};
   }
@@ -307,7 +327,9 @@ export class AuthService {
   }
 
   private selectUserAndNavigateToApp() {
-    this.store$.dispatch(new UsersAction.GetCurrentUser());
+    this.store$.dispatch(
+      new UsersAction.GetCurrentUser({onFailure: () => this.showUserLoadError(consumeReturnPath())})
+    );
     this.store$
       .select(selectCurrentUser)
       .pipe(

@@ -173,17 +173,18 @@ describe('AuthHttpInterceptor', () => {
     expect(coordinator.refreshAfterUnauthorized).toHaveBeenCalledTimes(1);
   });
 
-  it('should not retry when there is no other token', async () => {
+  it('should pass the 401 to the caller when there is no other token', async () => {
     coordinator.refreshAfterUnauthorized.and.resolveTo(null);
-    let completed = false;
-    http.get(`${API}/rest/organizations`).subscribe({complete: () => (completed = true)});
+    let status: number;
+    http.get(`${API}/rest/users/current`).subscribe({error: error => (status = error.status)});
     await settle();
 
-    backend.expectOne(`${API}/rest/organizations`).flush(null, {status: 401, statusText: 'Unauthorized'});
+    backend.expectOne(`${API}/rest/users/current`).flush(null, {status: 401, statusText: 'Unauthorized'});
     await settle();
 
-    backend.expectNone(`${API}/rest/organizations`);
-    expect(completed).toBeTrue();
+    // a request that never answers would leave the page waiting for the user forever
+    backend.expectNone(`${API}/rest/users/current`);
+    expect(status).toEqual(401);
   });
 
   it('should pass other errors on', async () => {

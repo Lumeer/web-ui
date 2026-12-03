@@ -82,7 +82,7 @@ describe('AuthService', () => {
     };
 
     service = new AuthService(
-      {prepareExternalUrl: (path: string) => `/ui/${path}`} as Location,
+      {prepareExternalUrl: (path: string) => `/ui/${path.replace(/^\//, '')}`} as Location,
       router,
       {getLastActivity: () => Date.now()} as UserActivityService,
       store as any,
@@ -276,6 +276,34 @@ describe('AuthService', () => {
       expect(redirects.length).toEqual(1);
       expect(router.navigate).toHaveBeenCalledOnceWith(['/', 'login-error'], {replaceUrl: true});
       expect(coordinator.adoptLogin).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('user details', () => {
+    it('should show a page with a way out when the engine does not give the user', () => {
+      service.showUserLoadError('/w/ORG/PRJ/view/table');
+
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/', 'login-error'], {replaceUrl: true});
+      expect(service.getLoginError()).toEqual({code: 'user', returnPath: '/w/ORG/PRJ/view/table'});
+      expect(redirects).toEqual([]);
+    });
+
+    it('should start the application again where the user was heading', () => {
+      service.reloadApplication('/w/ORG/PRJ/view/table');
+
+      expect(redirects).toEqual([`${document.location.origin}/ui/w/ORG/PRJ/view/table`]);
+    });
+
+    it('should end on that page when the user cannot be loaded after a login', async () => {
+      AuthStorage.set('auth_session_handling', SessionType.NeverAsk);
+      const transaction = startedLogin('/w/ORG/PRJ/view/table');
+
+      await service.handleLoginCallback({code: 'code-1', state: transaction.state});
+      const action = store.dispatch.calls.mostRecent().args[0];
+      action.payload.onFailure();
+
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/', 'login-error'], {replaceUrl: true});
+      expect(service.getLoginError().code).toEqual('user');
     });
   });
 
