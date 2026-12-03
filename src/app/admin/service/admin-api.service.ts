@@ -45,7 +45,6 @@ import {
   AdminJobDto,
   InactiveOrganization,
   InactiveOrganizationDto,
-  MigrationReport,
   convertAdminJobDtoToModel,
   convertInactiveOrganizationDtoToModel,
 } from '../model/admin-tools';
@@ -230,26 +229,6 @@ export class AdminApiService {
 
   public deleteOrganization(organizationId: string): Observable<any> {
     return this.httpClient.delete(`${this.restPrefix()}/organizations/${organizationId}`, {responseType: 'text'});
-  }
-
-  /* migration of stored automation code */
-
-  public migrationDryRun(organizationId?: string, projectId?: string): Observable<MigrationReport> {
-    const params: Record<string, string> = {};
-    if (organizationId) {
-      params.organizationId = organizationId;
-    }
-    if (organizationId && projectId) {
-      params.projectId = projectId;
-    }
-    return this.httpClient.get<MigrationReport>(`${this.restPrefix()}/automation-code-migration`, {params});
-  }
-
-  public migrateProject(organizationId: string, projectId: string): Observable<MigrationReport> {
-    return this.httpClient.post<MigrationReport>(
-      `${this.restPrefix()}/automation-code-migration/organizations/${organizationId}/projects/${projectId}`,
-      {}
-    );
   }
 
   private organizationPrefix(organizationId: string): string {

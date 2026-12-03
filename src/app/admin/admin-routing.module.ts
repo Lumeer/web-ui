@@ -21,7 +21,6 @@ import {RouterModule, Routes} from '@angular/router';
 
 import {AdminComponent} from './admin.component';
 import {AdminCleanupComponent} from './cleanup/admin-cleanup.component';
-import {AdminMigrationComponent} from './migration/admin-migration.component';
 import {AdminOrganizationComponent} from './organization/admin-organization.component';
 import {AdminLicensesComponent} from './organization/licenses/admin-licenses.component';
 import {AdminLimitsComponent} from './organization/limits/admin-limits.component';
@@ -64,10 +63,6 @@ const adminRoutes: Routes = [
       {
         path: 'cleanup',
         component: AdminCleanupComponent,
-      },
-      {
-        path: 'migration',
-        component: AdminMigrationComponent,
       },
     ],
   },
