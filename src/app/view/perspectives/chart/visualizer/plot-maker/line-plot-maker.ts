@@ -22,6 +22,7 @@ import {ChartAxisType} from '../../../../../core/store/charts/chart';
 import {ChartDataSet} from '../../data/convertor/chart-data';
 import {AxisDraggablePlotMaker} from './axis-draggable-plot-maker';
 import {PlotlyChartData} from './plot-maker';
+import {escapePlotText} from './plot-text.utils';
 
 export class LinePlotMaker extends AxisDraggablePlotMaker {
   public createData(): PlotlyChartData[] {
@@ -51,7 +52,7 @@ export class LinePlotMaker extends AxisDraggablePlotMaker {
       traceX.push(point.x);
       traceY.push(point.y);
       colors.push(point.color);
-      texts.push(point.title);
+      texts.push(escapePlotText(point.title));
 
       // we need to add first and last category value to the values in order to keep them on y axis while drag
       if (point.y && isYCategory && !addedYValues.has(point.y)) {
@@ -66,7 +67,7 @@ export class LinePlotMaker extends AxisDraggablePlotMaker {
       traceY.push(additionalYValues[i]);
     }
 
-    set.name && (data.name = set.name);
+    set.name && (data.name = escapePlotText(set.name));
     data.x = traceX;
     data.y = traceY;
     data.text = texts;

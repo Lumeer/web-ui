@@ -22,6 +22,7 @@ import {AnyLayer, GeoJSONSourceRaw, LngLat, LngLatBounds, Map, MapboxOptions, Ma
 import {Configuration} from '../../../../../../../environments/configuration-type';
 import {MapCoordinates, MapMarkerProperties, MapPosition} from '../../../../../../core/store/maps/map.model';
 import {shadeColor} from '../../../../../../shared/utils/html-modifier';
+import {createMapMarkerPopupContent, createMapPopupMenuItem} from '../../map-popup.utils';
 import {MapStyle, mapStyleUrls} from './map-style';
 
 export function createMapboxMap(
@@ -118,7 +119,6 @@ export function createMapPopupMarker(coordinates: MapCoordinates): Marker {
 
 export function createMapPopup(coordinates: MapCoordinates): Popup {
   const title = $localize`:@@map.popup.title.create:Create Record`;
-  const html = `<div class="dropdown-item cursor-pointer user-select-none border-radius-small">${title}</div>`;
 
   return new Popup({
     anchor: 'top',
@@ -127,7 +127,7 @@ export function createMapPopup(coordinates: MapCoordinates): Popup {
     closeOnClick: false,
   })
     .setLngLat(coordinates)
-    .setHTML(html);
+    .setDOMContent(createMapPopupMenuItem(title));
 }
 
 export function createMapMarker(properties: MapMarkerProperties, onDoubleClick: () => void): Marker {
@@ -150,15 +150,13 @@ export function createMapMarker(properties: MapMarkerProperties, onDoubleClick: 
 }
 
 function createMapMarkerPopup(properties: MapMarkerProperties): Popup {
-  const html = properties.displayValue
-    ? `<div style="max-height: 14rem; line-height: 1.4rem; overflow: hidden">${properties.displayValue}</div>${properties.positionValue}`
-    : properties.positionValue;
+  const content = createMapMarkerPopupContent(properties, 'max-height: 14rem; line-height: 1.4rem; overflow: hidden');
 
   return new Popup({
     anchor: 'top',
     closeButton: false,
     closeOnClick: false,
-  }).setHTML(html);
+  }).setDOMContent(content);
 }
 
 function createMapMarkerIcon(properties: MapMarkerProperties): HTMLDivElement {

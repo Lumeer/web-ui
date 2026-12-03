@@ -22,13 +22,13 @@ import {DomSanitizer} from '@angular/platform-browser';
 import {Actions, createEffect, ofType} from '@ngrx/effects';
 import {Action, Store, select} from '@ngrx/store';
 
-import DOMPurify from 'dompurify';
-import {EMPTY, Observable, of} from 'rxjs';
+import {EMPTY, Observable, of, throwError} from 'rxjs';
 import {catchError, map, mergeMap, withLatestFrom} from 'rxjs/operators';
 
 import {MimeType, mimeTypesMap} from '../../model/mime-type';
 import {ContentService} from '../../rest/content.service';
 import {AppState} from '../app.state';
+import {parseSvgImageSize} from './map-image.utils';
 import {MapImageLoadResult, supportedImageMimeTypes, supportedImageSize} from './map.model';
 import {MapsAction, MapsActionType} from './maps.action';
 import {selectMapsState} from './maps.state';
@@ -59,8 +59,7 @@ export class MapsEffects {
 
             if (mimeType === MimeType.Svg) {
               return this.contentService.downloadData(url).pipe(
-                map(data => DOMPurify.sanitize(data)),
-                mergeMap(data => checkSvgSize(data)),
+                mergeMap(text => createSvgImageData(text)),
                 map(data => ({...data, mimeType})),
                 mergeMap(data => [
                   new MapsAction.DownloadImageDataSuccess({
@@ -113,26 +112,19 @@ function checkBlobUrlSize(data: string): Observable<{data: string; width: number
   });
 }
 
-function checkSvgSize(data: string): Observable<{data: string; width: number; height: number}> {
-  return new Observable(subscriber => {
-    const onlySvgString = data.match(/<svg.*?>/)?.[0];
-    let foundSize = false;
-    if (onlySvgString) {
-      const document = new DOMParser().parseFromString(onlySvgString + '</svg>', 'image/svg+xml');
-      const svgImage = document.childNodes.item(0) as SVGElement;
-      const width = +svgImage.getAttribute('width');
-      const height = +svgImage.getAttribute('height');
-      if (width > 0 && height > 0) {
-        foundSize = true;
-        subscriber.next({data, width, height});
-        subscriber.complete();
-      }
-    }
+/*
+ * The file is never inserted into the page as markup. Its size is read from an inert parse and the image itself is
+ * drawn through an image element, where it cannot run script or load other resources. A data URL is used instead of
+ * a blob URL, because a blob URL would be a document of the application origin if it was ever opened as a page.
+ */
+function createSvgImageData(text: string): Observable<{data: string; width: number; height: number}> {
+  const size = parseSvgImageSize(text);
+  if (!size) {
+    return throwError(() => new Error('Unsupported SVG image'));
+  }
 
-    if (!foundSize) {
-      subscriber.error(new Error());
-    }
-  });
+  const dataUrl = `data:${MimeType.Svg};charset=utf-8,${encodeURIComponent(text)}`;
+  return checkBlobUrlSize(dataUrl).pipe(map(() => ({data: dataUrl, width: size.width, height: size.height})));
 }
 
 function imageLoadedActions(url: string, result: MapImageLoadResult): Action[] {

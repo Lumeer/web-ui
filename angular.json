@@ -324,7 +324,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/app/**/*.ts", "src/app/**/*.html"]
+            "lintFilePatterns": ["src/app/**/*.ts", "src/app/**/*.html", "src/public-view.js"]
           }
         }
       }

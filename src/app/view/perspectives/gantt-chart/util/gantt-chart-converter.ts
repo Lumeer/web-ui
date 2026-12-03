@@ -47,7 +47,6 @@ import {
   isNullOrUndefined,
   isNumeric,
   objectsByIdMap,
-  stripTextHtmlTags,
   toNumber,
   uniqueValues,
 } from '@lumeer/utils';
@@ -108,6 +107,34 @@ enum DataObjectInfoKeyType {
   Color = 'color',
   Milestone = 'milestone',
   Progress = 'progress',
+}
+
+const GANTT_TEXT_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * The gantt library writes task names, swimlane titles and swimlane header titles into SVG text elements as markup.
+ * Every such string therefore has to be plain text which is escaped exactly once, right before it is handed over.
+ * Never pass an already escaped or formatted (HTML) value in, it would be shown with visible entities or tags.
+ */
+export function escapeGanttText(text: any): string {
+  if (isNullOrUndefined(text)) {
+    return '';
+  }
+  return String(text).replace(/[&<>"']/g, char => GANTT_TEXT_ENTITIES[char]);
+}
+
+/**
+ * Value which is stored into a record when a task is moved to the swimlane.
+ * The title is a display string escaped for the gantt library, so it must never be written back.
+ */
+export function ganttSwimlaneSaveValue(swimlane: GanttSwimlane): any {
+  return isNotNullOrUndefined(swimlane?.value) ? swimlane.value : '';
 }
 
 export class GanttChartConverter {
@@ -255,7 +282,7 @@ export class GanttChartConverter {
         const resource = this.dataObjectAggregator.getResource(model);
         if (resource) {
           backgrounds.push(shadeColor((<Collection>resource).color, 0.5));
-          titles.push(findAttribute(resource?.attributes, model.attributeId)?.name);
+          titles.push(escapeGanttText(findAttribute(resource?.attributes, model.attributeId)?.name));
         }
       });
       background = uniqueValues(backgrounds).length === 1 ? backgrounds[0] : null;
@@ -465,10 +492,7 @@ export class GanttChartConverter {
 
         const names = isArray(name) ? name : [name];
         for (let i = 0; i < names.length; i++) {
-          let nameFormatted = nameConstraint.createDataValue(names[i], this.constraintData).preview();
-          if (nameConstraint.type === ConstraintType.Text) {
-            nameFormatted = stripTextHtmlTags(nameFormatted, false);
-          }
+          const nameFormatted = escapeGanttText(nameConstraint.createDataValue(names[i], this.constraintData).title());
 
           const barColor = taskColor
             ? metadata.stemConfig.progress
@@ -539,7 +563,8 @@ export class GanttChartConverter {
   }
 
   private formatSwimlaneValueByConstraint(value: any, constraint: Constraint): GanttSwimlane | null {
-    const formattedValue = constraint.createDataValue(value, this.constraintData).format();
+    const dataValue = constraint.createDataValue(value, this.constraintData);
+    const formattedValue = dataValue.format();
     if (formattedValue) {
       if (constraint?.type === ConstraintType.Color) {
         return {background: formattedValue, value: formattedValue, title: ''};
@@ -551,7 +576,7 @@ export class GanttChartConverter {
       const textColor = textBackground && contrastColor(textBackground);
       return {
         value,
-        title: this.swimlaneTitle(formattedValue, constraint),
+        title: this.swimlaneTitle(dataValue.title(), constraint),
         textBackground,
         textColor,
         avatarUrl: this.swimlaneAvatarUrl(value, constraint),
@@ -577,11 +602,11 @@ export class GanttChartConverter {
     return null;
   }
 
-  private swimlaneTitle(formattedValue: string, constraint: Constraint): string {
+  private swimlaneTitle(title: string, constraint: Constraint): string {
     if (constraint?.type === ConstraintType.User && (<UserConstraint>constraint).config?.onlyIcon) {
       return '';
     }
-    return formattedValue;
+    return escapeGanttText(title);
   }
 
   private formatDataAggregatorValue(

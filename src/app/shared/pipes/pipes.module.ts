@@ -102,6 +102,7 @@ import {ResourceIconsColorsPipe} from './resource-icons-colors.pipe';
 import {ResourcePermissionTypePipe} from './resource-permission-type.pipe';
 import {SafeHtmlPipe} from './safe-html.pipe';
 import {SafeStylePipe} from './safe-style.pipe';
+import {SanitizeHtmlStringPipe} from './sanitize-html-string.pipe';
 import {SingleCollectionQueryPipe} from './single-collection-query.pipe';
 import {SortPerspectivesPipe} from './sort-perspectives.pipe';
 import {StateListConstraintPipe} from './state-list-constraint.pipe';
@@ -164,6 +165,7 @@ import {WorkspaceSetPipe} from './workspace-set.pipe';
     JoinPipe,
     IndicesPipe,
     SafeHtmlPipe,
+    SanitizeHtmlStringPipe,
     PrintSafeHtmlPipe,
     EmailValidPipe,
     UserByEmailPipe,
@@ -266,6 +268,7 @@ import {WorkspaceSetPipe} from './workspace-set.pipe';
     JoinPipe,
     IndicesPipe,
     SafeHtmlPipe,
+    SanitizeHtmlStringPipe,
     PrintSafeHtmlPipe,
     EmailValidPipe,
     UserByEmailPipe,

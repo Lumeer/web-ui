@@ -2,7 +2,7 @@
                  *ngIf="readonly && (value | previewDataValue)"
                  [ngClass]="multilineMode ? 'multiline' : 'single-line'"
                  [class.h-100]="multilineMode"
-                 [content]="value | previewDataValue"
+                 [content]="value | previewDataValue | sanitizeHtmlString"
                  [title]="value | formatDataValueTitle"
                  (dblclick)="onDoubleClick()"
                  [style.color]="fontColor"

@@ -1,4 +1,10 @@
 if (typeof lumeer_public_view_fce !== 'function') {
+  // the only parameters the script reads and forwards; everything else of the hosting page is ignored
+  const knownLanguages = ['en', 'cs', 'hu'];
+  const idPattern = /^[0-9a-f]{24}$/i;
+  const viewPattern = /^[0-9a-z_-]{1,64}$/i;
+  const topPanelValues = ['true', 'false'];
+
   function lumeer_public_view_fce() {
     const isFullScreen = document.currentScript.getAttribute('data-fs');
 
@@ -7,6 +13,10 @@ if (typeof lumeer_public_view_fce !== 'function') {
       element = createFullScreenElement();
     } else {
       element = createElement();
+    }
+
+    if (!element) {
+      return;
     }
 
     element.classList.add('lumeer-public');
@@ -25,33 +35,61 @@ if (typeof lumeer_public_view_fce !== 'function') {
     });
   }
 
+  // returns null when the organization, project or view is not valid, the script then renders nothing
+  function validateParams(organization, project, view, topPanel, language) {
+    if (!idPattern.test(organization || '') || !idPattern.test(project || '')) {
+      return null;
+    }
+    if (view && !viewPattern.test(view)) {
+      return null;
+    }
+
+    return {
+      organization,
+      project,
+      view: view || null,
+      topPanel: topPanelValues.includes(topPanel) ? topPanel : null,
+      // a missing language is not forwarded, an unknown one falls back to English
+      language: language ? (knownLanguages.includes(language) ? language : 'en') : null,
+    };
+  }
+
+  function createUrl(base, params) {
+    const url = new URL(base);
+    Object.keys(params).forEach(name => {
+      if (params[name]) {
+        url.searchParams.set(name, params[name]);
+      }
+    });
+    return url.toString();
+  }
+
   function createFullScreenElement() {
-    const url = new URL(window.location.href);
-    const params = url.searchParams;
-    const language = params.get('l');
-    const organization = params.get('_o');
-    const project = params.get('_p');
-
-    if (!params.has('tp')) {
-      params.set('tp', 'true');
+    const searchParams = new URL(window.location.href).searchParams;
+    const params = validateParams(
+      searchParams.get('_o'),
+      searchParams.get('_p'),
+      searchParams.get('v'),
+      searchParams.get('tp'),
+      searchParams.get('l')
+    );
+    if (!params) {
+      return null;
     }
 
-    const urls = getElementUrls(language, organization, project);
+    const urls = getElementUrls(params.language, params.organization, params.project);
+    urls.publicView = createUrl(urls.publicView, {
+      o: params.organization,
+      p: params.project,
+      tp: params.topPanel || 'true',
+      v: params.view,
+      l: params.language,
+    });
 
-    const queryParamsArray = [];
-    const iterator = params.keys();
-    let result = iterator.next();
-    while (!result.done) {
-      const val = result.value.replace(/^_/, '');
-      queryParamsArray.push(`${val}=${params.get(result.value)}`);
-      result = iterator.next();
-    }
-
-    const queryParams = queryParamsArray.join('&');
     const div = document.createElement('div');
     div.style =
       'width:100%; height: 100%; color: #2b3e52; display: grid; height: 100%; grid-template-rows: 1fr auto; background: white;  border-radius: 3px;';
-    div.innerHTML = createElementInnerHtml(urls, queryParams);
+    div.appendChild(createElementContent(urls));
 
     return div;
   }
@@ -62,16 +100,17 @@ if (typeof lumeer_public_view_fce !== 'function') {
     let copyText;
     let viewLargerText;
 
+    const path = `open/${encodeURIComponent(organization)}/${encodeURIComponent(project)}`;
     if (language === 'cs') {
-      useInLumeer = `https://get.lumeer.io/cs/open/${organization}/${project}`;
+      useInLumeer = `https://get.lumeer.io/cs/${path}`;
       publicView = `https://d2b894al51csxx.cloudfront.net/cs/index.html`;
       copyText = createSvgUrl(copyTextSvgCs());
       viewLargerText = createSvgUrl(viewLargerSvgCs());
     } else {
       if (language === 'hu') {
-        useInLumeer = `https://get.lumeer.io/hu/open/${organization}/${project}`;
+        useInLumeer = `https://get.lumeer.io/hu/${path}`;
       } else {
-        useInLumeer = `https://get.lumeer.io/en/open/${organization}/${project}`;
+        useInLumeer = `https://get.lumeer.io/en/${path}`;
       }
       publicView = `https://d2b894al51csxx.cloudfront.net/en/index.html`;
       copyText = createSvgUrl(copyTextSvgEn());
@@ -86,60 +125,81 @@ if (typeof lumeer_public_view_fce !== 'function') {
   }
 
   function createElement() {
-    const organization = document.currentScript.getAttribute('data-o');
-    const project = document.currentScript.getAttribute('data-p');
-    const topPanel = document.currentScript.getAttribute('data-tp');
-    const view = document.currentScript.getAttribute('data-v');
-    const language = document.currentScript.getAttribute('data-l');
+    const params = validateParams(
+      document.currentScript.getAttribute('data-o'),
+      document.currentScript.getAttribute('data-p'),
+      document.currentScript.getAttribute('data-v'),
+      document.currentScript.getAttribute('data-tp'),
+      document.currentScript.getAttribute('data-l')
+    );
+    if (!params) {
+      return null;
+    }
 
-    const urls = getElementUrls(language, organization, project);
+    const urls = getElementUrls(params.language, params.organization, params.project);
+    urls.publicView = createUrl(urls.publicView, {
+      o: params.organization,
+      p: params.project,
+      tp: params.topPanel,
+      v: params.view,
+    });
+    urls.viewLarger = createUrl('https://www.lumeer.io/app-demo', {
+      _o: params.organization,
+      _p: params.project,
+      tp: params.topPanel,
+      v: params.view,
+      l: params.language,
+    });
 
-    const viewParam = view ? `&v=${view}` : '';
-    const languageParam = language ? `&l=${language}` : '';
-    const queryParams = `o=${organization}&p=${project}&tp=${topPanel}${viewParam}`;
-    const queryParamsLarger = `_o=${organization}&_p=${project}&tp=${topPanel}${viewParam}${languageParam}`;
     const div = document.createElement('div');
     div.style =
       'color: #2b3e52; display: grid; height: 100%; grid-template-rows: 1fr auto; border: solid 1px #e9ecef; border-radius: 3px; background: white;';
-    div.innerHTML = createElementInnerHtml(urls, queryParams, queryParamsLarger);
+    div.appendChild(createElementContent(urls));
 
     return div;
   }
 
-  function createElementInnerHtml(urls, queryParams, queryParamsLarger) {
-    return `
-    <iframe src="${
-      urls.publicView
-    }?${queryParams}" width="100%" height="100%" style="min-height: 50px; box-sizing: border-box; border: 0;">
+  // The markup is constant. Every dynamic value is set afterwards as an attribute, never as a part of the markup.
+  function createElementContent(urls) {
+    const template = document.createElement('template');
+    template.innerHTML = `
+    <iframe data-lumeer-src="publicView" width="100%" height="100%" style="min-height: 50px; box-sizing: border-box; border: 0;">
     </iframe>
     <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; padding-left: 2rem; padding-right: 2rem; margin-top: 0.5rem; border-top: 1px solid rgb(233, 236, 239);">
-      <a href="https://www.lumeer.io/" style="transition: all .2s ease-in-out;" target="_blank" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
-         <img style="cursor: pointer; height: 20px; margin: 0.25rem; vertical-align: middle" src="${
-           urls.poweredByImage
-         }"/>
+      <a href="https://www.lumeer.io/" style="transition: all .2s ease-in-out;" target="_blank" rel="noopener noreferrer" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
+         <img style="cursor: pointer; height: 20px; margin: 0.25rem; vertical-align: middle" data-lumeer-src="poweredByImage"/>
       </a>
       <div style="margin: 0.25rem; margin-left: auto">
-        <a href="${
-          urls.useInLumeer
-        }" style="text-decoration: none; display: flex; align-items: center; transition: all .2s ease-in-out;" target="_blank" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
-            <img style="height: 15px; margin-right: 0.4rem;" src="${urls.copyIcon}" />
-            <img class="icon-text" style="height: 13.2px;" src="${urls.copyText}" />
+        <a data-lumeer-href="useInLumeer" style="text-decoration: none; display: flex; align-items: center; transition: all .2s ease-in-out;" target="_blank" rel="noopener noreferrer" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
+            <img style="height: 15px; margin-right: 0.4rem;" data-lumeer-src="copyIcon" />
+            <img class="icon-text" style="height: 13.2px;" data-lumeer-src="copyText" />
         </a>
       </div>
 
-    ${
-      queryParamsLarger
-        ? `
-        <div style="margin: 0.25rem; margin-left: 2rem;">
-        <a href="https://www.lumeer.io/app-demo?${queryParamsLarger}" target="_blank" style="text-decoration: none; display: flex; align-items: center; transition: all .2s ease-in-out;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
-        <img style="height: 15px; margin-right: 0.5rem;" src="${urls.viewLargerIcon}" />
-        <img class="icon-text" style="height: 13.2px; margin-right: 0.5rem" src="${urls.viewLargerText}" />
+        <div data-lumeer-larger style="margin: 0.25rem; margin-left: 2rem;">
+        <a data-lumeer-href="viewLarger" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: flex; align-items: center; transition: all .2s ease-in-out;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
+        <img style="height: 15px; margin-right: 0.5rem;" data-lumeer-src="viewLargerIcon" />
+        <img class="icon-text" style="height: 13.2px; margin-right: 0.5rem" data-lumeer-src="viewLargerText" />
         </a>
-        </div>`
-        : ''
-    }
+        </div>
 
     </div>`;
+
+    const content = document.importNode(template.content, true);
+
+    if (!urls.viewLarger) {
+      content.querySelector('[data-lumeer-larger]').remove();
+    }
+    content.querySelectorAll('[data-lumeer-src]').forEach(node => {
+      node.setAttribute('src', urls[node.getAttribute('data-lumeer-src')]);
+      node.removeAttribute('data-lumeer-src');
+    });
+    content.querySelectorAll('[data-lumeer-href]').forEach(node => {
+      node.setAttribute('href', urls[node.getAttribute('data-lumeer-href')]);
+      node.removeAttribute('data-lumeer-href');
+    });
+
+    return content;
   }
 
   function createSvgUrl(svg) {

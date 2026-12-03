@@ -16,10 +16,19 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {LOCALE_ID} from '@angular/core';
+import {ElementRef, LOCALE_ID} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 
-import {DataAggregationType, PercentageConstraint, PercentageConstraintConfig} from '@lumeer/data-filters';
+import PlotlyJS from 'plotly.js';
+
+import {
+  DataAggregationType,
+  LinkConstraint,
+  PercentageConstraint,
+  PercentageConstraintConfig,
+  SelectConstraint,
+  TextConstraint,
+} from '@lumeer/data-filters';
 
 import {AllowedPermissions, ResourcesPermissions} from '../../../../../core/model/allowed-permissions';
 import {AttributesResourceType} from '../../../../../core/model/resource';
@@ -36,6 +45,8 @@ import {LinkInstance} from '../../../../../core/store/link-instances/link.instan
 import {LinkType} from '../../../../../core/store/link-types/link.type';
 import {Query} from '../../../../../core/store/navigation/query/query';
 import {SelectItemWithConstraintFormatter} from '../../../../../shared/select/select-constraint-item/select-item-with-constraint-formatter.service';
+import {ChartVisualizer} from '../../visualizer/chart-visualizer';
+import {escapePlotText} from '../../visualizer/plot-maker/plot-text.utils';
 import {ChartDataSet, ChartPoint} from './chart-data';
 import {ChartDataConverter} from './chart-data-converter';
 
@@ -1726,5 +1737,313 @@ describe('Chart data converter linked collections', () => {
     const chartDataCount = converter.convert(configCount);
     expect(chartDataCount.sets.length).toEqual(1);
     expect(chartDataCount.sets[0].points).toEqual(pointsCount);
+  });
+});
+
+/*
+ * Plotly reads every label as its own pseudo-HTML (see svg_text_utils in plotly.js), so the plot makers escape
+ * stored text before the hand-over. These tests draw real charts with the real library and check the page.
+ */
+describe('Chart with markup in stored values', () => {
+  const XSS_FLAG = '__chartXss';
+  const SCRIPT = `window.${XSS_FLAG}=1`;
+  const FORBIDDEN_ELEMENTS =
+    'a, script, img, set, animate, animateTransform, iframe, foreignObject, object, embed, style';
+
+  const scriptLink = `<a href="javascript:${SCRIPT}">x</a>`;
+  const popupLink = '<a href="https://x.io" popup="x">y</a>';
+  const categories = [
+    scriptLink,
+    `&lt;a href=&quot;javascript:${SCRIPT}&quot;&gt;escaped&lt;/a&gt;`,
+    `<img src=x onerror="${SCRIPT}">`,
+    `<set onbegin="${SCRIPT}">`,
+    `<a href="java\tscript:${SCRIPT}" onclick="${SCRIPT}">tab</a>`,
+    `<b onmouseover="${SCRIPT}" style="color: red" onclick="${SCRIPT}">bold</b>`,
+    popupLink,
+    '<b>x</b>',
+    '&lt;i&gt;stored&lt;/i&gt;',
+    'a & b',
+    'a &amp; c',
+    '&amp;lt;',
+    'one<br>two',
+    'Plain',
+  ];
+  // what a user has to see for the categories which fit into an axis label
+  const literalLabels = ['<b>x</b>', '<i>stored</i>', 'a & b', 'a & c', '&lt;', 'one<br>two', 'Plain'];
+  const names = ['<b>first</b>', popupLink, 'a &amp; &quot;q&quot;'];
+  // what a user has to see as names of the data sets
+  const literalNames = ['<b>first</b>', popupLink, 'a & "q"'];
+
+  const xssCollections: Collection[] = [
+    {
+      id: 'C1',
+      name: 'collection',
+      color: '#ffffff',
+      attributes: [
+        {id: 'a1', name: `<a href="javascript:${SCRIPT}">category</a>`},
+        {id: 'a2', name: '<b>value</b>'},
+        {id: 'a3', name: `<img src=x onerror="${SCRIPT}">`},
+      ],
+    },
+  ];
+  const xssDocuments: DocumentModel[] = categories.map((category, index) => ({
+    collectionId: 'C1',
+    id: `D${index}`,
+    data: {a1: category, a2: index + 1, a3: names[index % names.length]},
+  }));
+
+  let converter: ChartDataConverter;
+  let element: HTMLElement;
+  let visualizer: ChartVisualizer;
+  let seenTexts: Set<string>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({providers: [{provide: LOCALE_ID, useFactory: () => 'en'}]});
+    converter = new ChartDataConverter(TestBed.inject(SelectItemWithConstraintFormatter));
+
+    delete window[XSS_FLAG];
+    seenTexts = new Set();
+    element = document.createElement('div');
+    element.style.width = '1200px';
+    element.style.height = '700px';
+    document.body.appendChild(element);
+    visualizer = new ChartVisualizer(new ElementRef(element));
+    visualizer.setLocale('en');
+  });
+
+  afterEach(() => {
+    visualizer.destroyChart();
+    element.remove();
+    delete window[XSS_FLAG];
+  });
+
+  function axis(attributeId: string) {
+    return {resourceId: 'C1', attributeId, resourceIndex: 0, resourceType: AttributesResourceType.Collection};
+  }
+
+  function createConfig(type: ChartType, withName: boolean): ChartConfig {
+    return {
+      type,
+      axes: {
+        [ChartAxisType.X]: {axis: axis('a1')},
+        [ChartAxisType.Y1]: {
+          axis: axis('a2'),
+          aggregation: DataAggregationType.Sum,
+          ...(withName ? {name: axis('a3')} : {}),
+        },
+      },
+      version: ChartConfigVersion.V1,
+    };
+  }
+
+  async function wait(milliseconds: number) {
+    await new Promise(resolve => setTimeout(resolve, milliseconds));
+  }
+
+  async function drawChart(config: ChartConfig) {
+    converter.updateData(xssCollections, xssDocuments, permissions, query, config);
+    const data = converter.convert(config);
+
+    // the converter keeps plain text, it is used for dragging and matching of categories
+    expect(JSON.stringify(data.sets)).toContain('javascript:');
+
+    visualizer.createChart(data, {});
+    for (let i = 0; i < 100 && !element.querySelector('svg.main-svg text'); i++) {
+      await wait(20);
+    }
+    await wait(50);
+    return data;
+  }
+
+  // hover labels are drawn with a delay, plotly throttles them
+  async function hoverEveryPoint(): Promise<number> {
+    let hoverLabels = 0;
+    const traces: any[] = (element as any).data || [];
+    for (let curveNumber = 0; curveNumber < traces.length; curveNumber++) {
+      const length = (traces[curveNumber].x || []).length;
+      for (let pointNumber = 0; pointNumber < length; pointNumber++) {
+        (PlotlyJS as any).Fx.hover(element, [{curveNumber, pointNumber}]);
+        await wait(80);
+        hoverLabels += element.querySelectorAll('.hoverlayer .hovertext').length;
+        expectOnlyText();
+      }
+    }
+    return hoverLabels;
+  }
+
+  function boldTexts(): string[] {
+    return Array.from(element.querySelectorAll('tspan'))
+      .filter(node => /font-weight\s*:\s*bold/i.test(node.getAttribute('style') || ''))
+      .map(node => node.textContent);
+  }
+
+  function expectOnlyText() {
+    Array.from(element.querySelectorAll('text')).forEach(node => seenTexts.add(node.textContent));
+
+    // plotly draws its own logo with a link and a style element into the mode bar
+    const forbidden = Array.from(element.querySelectorAll(FORBIDDEN_ELEMENTS)).filter(
+      node => !node.closest('.modebar')
+    );
+    expect(forbidden.map(node => node.outerHTML)).toEqual([]);
+
+    Array.from(element.querySelectorAll('*')).forEach(node => {
+      Array.from(node.attributes).forEach(attribute => {
+        const name = attribute.name.toLowerCase();
+        const value = attribute.value.replace(/[\u0000- ]/g, '').toLowerCase(); // eslint-disable-line no-control-regex
+        if (name.startsWith('on')) {
+          fail(`Unexpected handler ${name}="${attribute.value}"`);
+        }
+        if ((name === 'href' || name.endsWith(':href') || name === 'src') && !node.closest('.modebar')) {
+          fail(`Unexpected address ${name}="${value}"`);
+        }
+      });
+    });
+
+    // only the application's own wrapper of a pie title is bold
+    boldTexts().forEach(text => expect(literalNames).toContain(text));
+  }
+
+  /*
+   * Everything created from a label lives inside of a text element. The events do not bubble, so only handlers
+   * placed on these elements can run.
+   */
+  function interactWithLabels() {
+    Array.from(element.querySelectorAll('text, text *')).forEach(node => {
+      ['mouseover', 'click'].forEach(type =>
+        node.dispatchEvent(new MouseEvent(type, {bubbles: false, cancelable: true}))
+      );
+    });
+  }
+
+  [ChartType.Bar, ChartType.Line, ChartType.Pie].forEach(type => {
+    [false, true].forEach(withName => {
+      it(`should show markup literally in ${type} chart${withName ? ' with data sets' : ''}`, async () => {
+        await drawChart(createConfig(type, withName));
+
+        expectOnlyText();
+        if (type !== ChartType.Pie) {
+          expect(await hoverEveryPoint()).toBeGreaterThan(0);
+        }
+        interactWithLabels();
+        await wait(20);
+        expectOnlyText();
+        expect(window[XSS_FLAG]).toBeUndefined();
+
+        const texts = Array.from(seenTexts);
+        literalLabels.forEach(label => expect(texts).toContain(label));
+        // longer labels are shortened on an axis, so only their beginning is checked
+        expect(texts.some(text => text.startsWith('<a href="https://x.io" popup='))).toBe(true);
+        expect(texts.some(text => text.startsWith('<a href="javascript:'))).toBe(true);
+        expect(texts.some(text => text.startsWith('<img src=x onerror='))).toBe(true);
+        // nothing is escaped twice
+        expect(texts.filter(text => text.includes('&amp;') || text.includes('&lt;b') || text.includes('&gt;'))).toEqual(
+          []
+        );
+
+        if (withName) {
+          literalNames.forEach(name => expect(texts).toContain(name));
+        }
+        if (withName && type === ChartType.Pie) {
+          expect(boldTexts().sort()).toEqual([...literalNames].sort());
+        }
+      });
+    });
+  });
+
+  it('should hand over a category as text', () => {
+    const config = createConfig(ChartType.Bar, false);
+    converter.updateData(xssCollections, xssDocuments, permissions, query, config);
+    const points = converter.convert(config).sets[0].points;
+
+    expect(points.map(point => point.x)).toContain(scriptLink);
+  });
+
+  it('should name data sets with plain text', () => {
+    const config = createConfig(ChartType.Bar, true);
+    converter.updateData(xssCollections, xssDocuments, permissions, query, config);
+
+    expect(converter.convert(config).sets.map(set => set.name)).toEqual(literalNames);
+  });
+
+  it('should name data sets by rich text and links with plain text', () => {
+    const collection: Collection = {
+      ...xssCollections[0],
+      attributes: [
+        {id: 'a1', name: 'Category'},
+        {id: 'a2', name: 'Value'},
+        {id: 'a3', name: 'Note', constraint: new TextConstraint({} as any)},
+        {id: 'a4', name: 'Link', constraint: new LinkConstraint({} as any)},
+      ],
+    };
+    const richDocuments: DocumentModel[] = [
+      {
+        collectionId: 'C1',
+        id: 'D1',
+        data: {
+          a1: 'x',
+          a2: 1,
+          a3: '<p><strong>bold</strong> a &lt; b</p>',
+          a4: 'https://www.lumeer.io [Lumeer & co]',
+        },
+      },
+    ];
+
+    ['a3', 'a4'].forEach((attributeId, index) => {
+      const config = createConfig(ChartType.Bar, true);
+      config.axes[ChartAxisType.Y1].name = axis(attributeId);
+      converter.updateData([collection], richDocuments, permissions, query, config);
+
+      expect(converter.convert(config).sets.map(set => set.name)).toEqual([['bold a < b', 'Lumeer & co'][index]]);
+    });
+  });
+
+  it('should create plain text ticks from escaped select options', () => {
+    const collection: Collection = {
+      ...xssCollections[0],
+      attributes: [
+        {
+          id: 'a1',
+          name: 'Category',
+          constraint: new SelectConstraint({
+            displayValues: true,
+            options: [
+              {value: 'one', displayValue: '&lt;b&gt;x&lt;/b&gt; &amp; y'},
+              {value: 'a &lt; b', displayValue: ''},
+            ],
+          }),
+        },
+        {id: 'a2', name: 'Value'},
+      ],
+    };
+    const selectDocuments: DocumentModel[] = [{collectionId: 'C1', id: 'D1', data: {a1: 'one', a2: 1}}];
+    const config = createConfig(ChartType.Bar, false);
+    converter.updateData([collection], selectDocuments, permissions, query, config);
+
+    expect(converter.convert(config).xAxisData.ticks).toEqual([
+      {value: 'one', title: '<b>x</b> & y'},
+      {value: 'a &lt; b', title: 'a < b'},
+    ]);
+  });
+});
+
+describe('Plot text escaping', () => {
+  it('should escape characters plotly reads as markup', () => {
+    expect(escapePlotText('<a href="x">a & b</a>')).toBe('&lt;a href="x"&gt;a &amp; b&lt;/a&gt;');
+  });
+
+  it('should keep a typed entity visible', () => {
+    expect(escapePlotText('&lt;')).toBe('&amp;lt;');
+    expect(escapePlotText('&#60;b&#62;')).toBe('&amp;#60;b&amp;#62;');
+  });
+
+  it('should handle empty and non string values', () => {
+    expect([null, undefined, '', 0, 1.5, false].map(value => escapePlotText(value))).toEqual([
+      '',
+      '',
+      '',
+      '0',
+      '1.5',
+      'false',
+    ]);
   });
 });

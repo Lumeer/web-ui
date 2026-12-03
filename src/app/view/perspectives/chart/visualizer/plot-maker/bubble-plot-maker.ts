@@ -23,6 +23,7 @@ import {isNotNullOrUndefined} from '@lumeer/utils';
 import {ChartAxisType} from '../../../../../core/store/charts/chart';
 import {ChartDataSet, ChartPoint} from '../../data/convertor/chart-data';
 import {PlotlyChartData} from './plot-maker';
+import {escapePlotText} from './plot-text.utils';
 import {TwoDAxisPlotMaker} from './two-d-axis-plot-maker';
 
 const MIN_POINT_SIZE = 20;
@@ -46,7 +47,7 @@ export class BubblePlotMaker extends TwoDAxisPlotMaker {
       traceX.push(point.x);
       traceY.push(point.y);
       colors.push(point.color);
-      texts.push(point.title);
+      texts.push(escapePlotText(point.title));
       sizes.push(sizeScale(point.size));
     });
 
@@ -58,7 +59,7 @@ export class BubblePlotMaker extends TwoDAxisPlotMaker {
       data = this.axis2DataStyle(set);
     }
 
-    set.name && (data.name = set.name);
+    set.name && (data.name = escapePlotText(set.name));
     data.x = traceX;
     data.y = traceY;
     data.text = texts;
