@@ -19,14 +19,16 @@
 import {Injectable, NgZone} from '@angular/core';
 
 import {ConfigurationService} from '../configuration/configuration.service';
+import {AuthService} from './auth.service';
 import {SessionCoordinatorService} from './session-coordinator.service';
 import {UserActivityService} from './user-activity.service';
 
 const CHECK_INTERVAL = 3000; // millis
 
 /**
- * Ends the login session of an inactive user. It applies only to the sessions that are not persistent
- * ("stay logged in" was not chosen): the engine revokes the session, so continuing means logging in again.
+ * Hides the application from an inactive user. A session that is not persistent ("stay logged in" was not chosen)
+ * ends as well: the engine revokes it, so continuing means logging in again. A persistent one stays, the page only
+ * covers the data until the user continues.
  */
 @Injectable({
   providedIn: 'root',
@@ -39,7 +41,8 @@ export class SessionService {
     private ngZone: NgZone,
     private coordinator: SessionCoordinatorService,
     private activityService: UserActivityService,
-    private configurationService: ConfigurationService
+    private configurationService: ConfigurationService,
+    private authService: AuthService
   ) {
     this.timeoutMinutes = this.configurationService.getConfiguration().sessionTimeout;
   }
@@ -53,18 +56,23 @@ export class SessionService {
   }
 
   /**
-   * Ends the session when the user has been inactive for too long.
+   * Hides the application when the user has been inactive for too long, and ends a session that is not persistent.
    *
-   * @return whether the session was ended.
+   * @return whether the application was hidden.
    */
   public async check(): Promise<boolean> {
-    if (!this.coordinator.isSignedIn() || this.coordinator.isPersistent()) {
+    if (!this.coordinator.isSignedIn()) {
       return false;
     }
 
     const inactiveMillis = Date.now() - this.activityService.getLastActivity();
     if (inactiveMillis <= this.timeoutMinutes * 60 * 1000) {
       return false;
+    }
+
+    if (this.coordinator.isPersistent()) {
+      // the timer runs outside of the zone
+      return this.ngZone.run(() => this.authService.showInactivityPage());
     }
 
     // the page shown afterwards follows from the change of the session state

@@ -5,11 +5,15 @@
     </lumeer-logo>
   </div>
   <div class="card-body" *ngIf="{redirecting: redirecting$ | async} as data">
+    <p i18n="@@session.expired.message.inactive" *ngIf="inactive">
+      You have been inactive for {{sessionTimeout}} minutes, so the application hid your data.
+      You are still logged in. Click Continue to return.
+    </p>
     <p i18n="@@session.expired.message" *ngIf="timedOut">
       You have been inactive for {{sessionTimeout}} minutes and the application logged out for security reasons.
       Click Continue to log in again.
     </p>
-    <p i18n="@@session.expired.message.unathenticated" *ngIf="!timedOut">
+    <p i18n="@@session.expired.message.unathenticated" *ngIf="!timedOut && !inactive">
       You have been logged out from application for security reasons.
       Click Continue to log in.
     </p>

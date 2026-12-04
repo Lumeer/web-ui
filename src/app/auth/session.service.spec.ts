@@ -19,6 +19,7 @@
 import {NgZone} from '@angular/core';
 
 import {ConfigurationService} from '../configuration/configuration.service';
+import {AuthService} from './auth.service';
 import {SessionCoordinatorService} from './session-coordinator.service';
 import {SessionService} from './session.service';
 import {UserActivityService} from './user-activity.service';
@@ -27,6 +28,7 @@ describe('SessionService', () => {
   const TIMEOUT_MINUTES = 30;
 
   let coordinator: jasmine.SpyObj<SessionCoordinatorService>;
+  let authService: jasmine.SpyObj<AuthService>;
   let lastActivity: number;
   let service: SessionService;
 
@@ -39,13 +41,16 @@ describe('SessionService', () => {
     coordinator.isSignedIn.and.returnValue(true);
     coordinator.isPersistent.and.returnValue(false);
     coordinator.endByTimeout.and.resolveTo();
+    authService = jasmine.createSpyObj<AuthService>('AuthService', ['showInactivityPage']);
+    authService.showInactivityPage.and.returnValue(true);
     lastActivity = Date.now();
 
     service = new SessionService(
-      {runOutsideAngular: (task: () => any) => task()} as NgZone,
+      {runOutsideAngular: (task: () => any) => task(), run: (task: () => any) => task()} as NgZone,
       coordinator,
       {getLastActivity: () => lastActivity} as UserActivityService,
-      {getConfiguration: () => ({auth: true, sessionTimeout: TIMEOUT_MINUTES})} as ConfigurationService
+      {getConfiguration: () => ({auth: true, sessionTimeout: TIMEOUT_MINUTES})} as ConfigurationService,
+      authService
     );
   });
 
@@ -54,6 +59,7 @@ describe('SessionService', () => {
 
     expect(await service.check()).toBeTrue();
     expect(coordinator.endByTimeout).toHaveBeenCalledTimes(1);
+    expect(authService.showInactivityPage).not.toHaveBeenCalled();
   });
 
   it('should leave the session of an active user alone', async () => {
@@ -63,12 +69,21 @@ describe('SessionService', () => {
     expect(coordinator.endByTimeout).not.toHaveBeenCalled();
   });
 
-  it('should have no inactivity limit for a persistent session', async () => {
+  it('should only cover the application of an inactive user with a persistent session', async () => {
     coordinator.isPersistent.and.returnValue(true);
     lastActivity = Date.now() - 24 * 60 * 60 * 1000;
 
-    expect(await service.check()).toBeFalse();
+    expect(await service.check()).toBeTrue();
+    expect(authService.showInactivityPage).toHaveBeenCalledTimes(1);
     expect(coordinator.endByTimeout).not.toHaveBeenCalled();
+  });
+
+  it('should leave an active user with a persistent session alone', async () => {
+    coordinator.isPersistent.and.returnValue(true);
+    lastActivity = Date.now() - (TIMEOUT_MINUTES - 1) * 60 * 1000;
+
+    expect(await service.check()).toBeFalse();
+    expect(authService.showInactivityPage).not.toHaveBeenCalled();
   });
 
   it('should do nothing when nobody is signed in', async () => {

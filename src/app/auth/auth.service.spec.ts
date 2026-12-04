@@ -53,19 +53,31 @@ describe('AuthService', () => {
   let currentUser$: Subject<any>;
   let redirects: string[];
   let service: AuthService;
+  let createService: () => AuthService;
 
   beforeEach(() => {
     SESSION_KEYS.forEach(key => sessionStorage.removeItem(key));
+    localStorage.removeItem('auth_login_required');
     AuthStorage.remove('auth_session_handling');
 
     state$ = new BehaviorSubject<SessionState>('unknown');
     coordinator = jasmine.createSpyObj<SessionCoordinatorService>(
       'SessionCoordinatorService',
-      ['setActivityProbe', 'restart', 'ensureSession', 'adoptLogin', 'setPersistent', 'logout', 'isSignedIn'],
+      [
+        'setActivityProbe',
+        'restart',
+        'ensureSession',
+        'adoptLogin',
+        'setPersistent',
+        'logout',
+        'isSignedIn',
+        'getEndReason',
+      ],
       {state$: state$.asObservable(), connectionProblem$: new Subject<boolean>(), signedIn$: new Subject<boolean>()}
     );
     Object.defineProperty(coordinator, 'state', {get: () => state$.value});
     coordinator.restart.and.resolveTo('signedOut');
+    coordinator.getEndReason.and.returnValue('other');
     coordinator.setPersistent.and.resolveTo(true);
     coordinator.logout.and.resolveTo(true);
 
@@ -81,32 +93,37 @@ describe('AuthService', () => {
       pipe: jasmine.createSpy('pipe').and.returnValue(new Subject()),
     };
 
-    service = new AuthService(
-      {prepareExternalUrl: (path: string) => `/ui/${path.replace(/^\//, '')}`} as Location,
-      router,
-      {getLastActivity: () => Date.now()} as UserActivityService,
-      store as any,
-      {event: () => null} as unknown as Ga4Service,
-      {run: (task: () => any) => task()} as NgZone,
-      {
-        getConfiguration: () => ({
-          auth: true,
-          authClientId: 'client-1',
-          authDomain: 'login.example.com',
-          sessionTimeout: 30,
-        }),
-      } as ConfigurationService,
-      coordinator,
-      api,
-      notifications
-    );
+    createService = () => {
+      const created = new AuthService(
+        {prepareExternalUrl: (path: string) => `/ui/${path.replace(/^\//, '')}`} as Location,
+        router,
+        {getLastActivity: () => Date.now()} as UserActivityService,
+        store as any,
+        {event: () => null} as unknown as Ga4Service,
+        {run: (task: () => any) => task()} as NgZone,
+        {
+          getConfiguration: () => ({
+            auth: true,
+            authClientId: 'client-1',
+            authDomain: 'login.example.com',
+            sessionTimeout: 30,
+          }),
+        } as ConfigurationService,
+        coordinator,
+        api,
+        notifications
+      );
+      // not a spy: a spy is removed after the test, and a login still on its way would then leave the test page
+      created.redirect = url => redirects.push(url);
+      return created;
+    };
     redirects = [];
-    // not a spy: a spy is removed after the test, and a login still on its way would then leave the test page
-    service.redirect = url => redirects.push(url);
+    service = createService();
   });
 
   afterEach(() => {
     SESSION_KEYS.forEach(key => sessionStorage.removeItem(key));
+    localStorage.removeItem('auth_login_required');
     AuthStorage.remove('auth_session_handling');
   });
 
@@ -396,6 +413,45 @@ describe('AuthService', () => {
       state$.next('signedOut');
 
       expect(router.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should tell the page that inactivity ended the session', () => {
+      coordinator.getEndReason.and.returnValue('timeout');
+      state$.next('signedIn');
+      state$.next('expired');
+
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/', 'session-expired'], {
+        queryParams: {redirectUrl: '/w/ORG/PRJ', reason: 'timeout'},
+      });
+    });
+
+    it('should ask for the credentials at every login after inactivity ended the session, until one succeeds', async () => {
+      await service.login('/');
+      expect(new URL(redirects[0]).searchParams.has('prompt')).toBeFalse();
+      sessionStorage.removeItem('auth_login_transaction');
+
+      coordinator.getEndReason.and.returnValue('timeout');
+      state$.next('signedIn');
+      state$.next('expired');
+      expect(service.isLoginRequired()).toBeTrue();
+
+      // also a login started by a reload of the page, not only the one of the session expired page
+      const reloaded = createService();
+      await reloaded.login('/w/ORG/PRJ');
+      expect(new URL(redirects[1]).searchParams.get('prompt')).toEqual('login');
+
+      const transaction = JSON.parse(sessionStorage.getItem('auth_login_transaction'));
+      await createService().handleLoginCallback({code: 'code-1', state: transaction.state});
+      expect(service.isLoginRequired()).toBeFalse();
+    });
+
+    it('should cover the application of an inactive user who stays signed in', () => {
+      expect(service.showInactivityPage()).toBeTrue();
+
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/', 'session-expired'], {
+        queryParams: {redirectUrl: '/w/ORG/PRJ', reason: 'inactive'},
+      });
+      expect(service.isLoginRequired()).toBeFalse();
     });
 
     it('should not show it for a visitor who was never signed in', () => {

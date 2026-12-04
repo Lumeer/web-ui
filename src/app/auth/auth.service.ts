@@ -55,9 +55,14 @@ import {UserActivityService} from './user-activity.service';
 
 const SESSION_HANDLING_KEY = 'auth_session_handling';
 const SESSION_TYPE_PENDING_KEY = 'auth_session_type_pending';
+/** set when a session ended by inactivity: the next login has to ask for the credentials */
+const LOGIN_REQUIRED_KEY = 'auth_login_required';
 const ERROR_DESCRIPTION_LENGTH = 200;
 /** logins started without the user within a minute; more of them means the browser goes in circles */
 const MAX_AUTOMATIC_LOGINS = 3;
+
+/** 'inactive': the user stays signed in, the page only covers the application; 'timeout': inactivity ended the session */
+export type SessionExpiredReason = 'inactive' | 'timeout';
 
 export interface LoginCallbackParams {
   code?: string;
@@ -118,7 +123,12 @@ export class AuthService {
     this.coordinator.state$.pipe(pairwise()).subscribe(([previous, current]) => {
       // the user's own logout continues to the identity provider, there is nothing to show
       if (previous === 'signedIn' && (current === 'expired' || current === 'signedOut') && !this.loggingOut) {
-        this.ngZone.run(() => this.navigateToSessionExpiredPage());
+        const timedOut = this.coordinator.getEndReason() === 'timeout';
+        if (timedOut) {
+          // every tab stores it, also the ones that only heard about the timeout
+          safeLocalStorage()?.setItem(LOGIN_REQUIRED_KEY, 'true');
+        }
+        this.ngZone.run(() => this.navigateToSessionExpiredPage(this.router.url, timedOut ? 'timeout' : null));
       }
     });
   }
@@ -185,10 +195,18 @@ export class AuthService {
     const challenge = await createCodeChallenge(transaction.verifier);
 
     this.trackUserLogin();
-    this.redirect(this.getAuthorizeUrl(transaction.state, challenge));
+    this.redirect(this.getAuthorizeUrl(transaction.state, challenge, this.isLoginRequired()));
   }
 
-  public getAuthorizeUrl(state: string, codeChallenge: string): string {
+  /**
+   * @return whether the identity provider has to ask for the credentials, because the last session of this browser
+   * ended by inactivity. Without it the provider would sign the user in again on its own.
+   */
+  public isLoginRequired(): boolean {
+    return safeLocalStorage()?.getItem(LOGIN_REQUIRED_KEY) === 'true';
+  }
+
+  public getAuthorizeUrl(state: string, codeChallenge: string, askForCredentials = false): string {
     const configuration = this.configurationService.getConfiguration();
     const params = new URLSearchParams({
       client_id: configuration.authClientId,
@@ -200,6 +218,9 @@ export class AuthService {
       code_challenge: codeChallenge,
       code_challenge_method: 'S256',
     });
+    if (askForCredentials) {
+      params.set('prompt', 'login');
+    }
     return `https://${configuration.authDomain}/authorize?${params.toString()}`;
   }
 
@@ -252,6 +273,7 @@ export class AuthService {
     }
 
     resetLoginRestarts();
+    safeLocalStorage()?.removeItem(LOGIN_REQUIRED_KEY);
     this.coordinator.adoptLogin(outcome.token);
     saveReturnPath(transaction.returnPath);
 
@@ -448,17 +470,24 @@ export class AuthService {
   /**
    * @return false when the page is not shown, because the user is on a page of the login itself.
    */
-  public navigateToSessionExpiredPage(redirectUrl: string = this.router.url): boolean {
+  public navigateToSessionExpiredPage(redirectUrl: string = this.router.url, reason?: SessionExpiredReason): boolean {
     if (this.isPathOutsideApp(redirectUrl)) {
       return false;
     }
 
     this.router.navigate(['/', 'session-expired'], {
-      queryParams: {
-        redirectUrl,
-      },
+      queryParams: reason ? {redirectUrl, reason} : {redirectUrl},
     });
     return true;
+  }
+
+  /**
+   * Covers the application of an inactive user who stays signed in.
+   *
+   * @return false when the page is not shown, because the user is on a page of the login itself.
+   */
+  public showInactivityPage(): boolean {
+    return this.navigateToSessionExpiredPage(this.router.url, 'inactive');
   }
 
   public getAndClearLoginRedirectPath(): string {
@@ -491,4 +520,20 @@ function safeSessionStorage(): Storage {
   } catch (e) {
     return null;
   }
+}
+
+// the storage throws where the browser forbids it, the login then asks for nothing more than usual
+function safeLocalStorage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
+  const run = <T>(task: (storage: Storage) => T): T => {
+    try {
+      return task(window.localStorage);
+    } catch (e) {
+      return null;
+    }
+  };
+  return {
+    getItem: key => run(storage => storage.getItem(key)),
+    setItem: (key, value) => run(storage => storage.setItem(key, value)),
+    removeItem: key => run(storage => storage.removeItem(key)),
+  };
 }
