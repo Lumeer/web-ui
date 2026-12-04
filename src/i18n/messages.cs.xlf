@@ -10571,6 +10571,12 @@
           <context context-type="sourcefile">src/app/auth/login-error/login-error.component.html</context>
           <context context-type="linenumber">1</context>
         </context-group>
+      </trans-unit><trans-unit id="session.expired.message.inactive" datatype="html">
+        <source> You have been inactive for <x id="INTERPOLATION" equiv-text="{{sessionTimeout}}"/> minutes, so the application hid your data. You are still logged in. Click Continue to return. </source><target state="translated">Byl(a) jste neaktivní už <x id="INTERPOLATION" equiv-text="{{sessionTimeout}}"/> minut, proto aplikace skryla vaše data. Stále jste přihlášen(a). Klikněte na Pokračovat pro návrat.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/auth/session-expired/session-expired.component.html</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
       </trans-unit></body>
     </file>
 </xliff>

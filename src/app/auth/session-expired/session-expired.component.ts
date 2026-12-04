@@ -43,6 +43,8 @@ export class SessionExpiredComponent implements OnInit {
   public readonly sessionTimeout;
 
   public redirecting$ = new BehaviorSubject(false);
+  /** the user is still signed in, the page only covers the application */
+  public inactive: boolean;
   public timedOut: boolean;
 
   private redirectUrl: string;
@@ -62,7 +64,6 @@ export class SessionExpiredComponent implements OnInit {
 
   public ngOnInit() {
     this.store$.dispatch(new ModalsAction.Hide());
-    this.timedOut = this.coordinator.getEndReason() === 'timeout';
     this.disableBackButton();
     this.clearStore();
     this.bindRedirectUrl();
@@ -82,11 +83,21 @@ export class SessionExpiredComponent implements OnInit {
   private bindRedirectUrl() {
     this.route.queryParamMap
       .pipe(
+        tap(params => this.bindReason(params.get('reason'))),
         map(params => params.get('redirectUrl') || ''),
         tap(redirectUrl => this.authService.saveLoginRedirectPath(redirectUrl)),
         take(1)
       )
       .subscribe(redirectUrl => (this.redirectUrl = redirectUrl));
+  }
+
+  // the reason in the address survives a reload of the page, the one of the session does not
+  private bindReason(reason: string) {
+    this.inactive =
+      reason === 'inactive' && this.coordinator.state !== 'expired' && this.coordinator.state !== 'signedOut';
+    this.timedOut =
+      !this.inactive &&
+      (reason === 'timeout' || this.coordinator.getEndReason() === 'timeout' || this.authService.isLoginRequired());
   }
 
   public async onContinue() {

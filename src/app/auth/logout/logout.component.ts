@@ -39,7 +39,10 @@ export class LogoutComponent implements OnInit {
 
   public ngOnInit() {
     this.store$.dispatch(new ModalsAction.Hide());
-    this.navigateToApplication();
+    // the identity provider returns here also after inactivity ended the session
+    if (!this.authService.finishInactivityLogout()) {
+      this.navigateToApplication();
+    }
   }
 
   private navigateToApplication() {
