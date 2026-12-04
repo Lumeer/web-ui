@@ -36,12 +36,11 @@ describe('SessionService', () => {
     coordinator = jasmine.createSpyObj<SessionCoordinatorService>('SessionCoordinatorService', [
       'isSignedIn',
       'isPersistent',
-      'endByTimeout',
     ]);
     coordinator.isSignedIn.and.returnValue(true);
     coordinator.isPersistent.and.returnValue(false);
-    coordinator.endByTimeout.and.resolveTo();
-    authService = jasmine.createSpyObj<AuthService>('AuthService', ['showInactivityPage']);
+    authService = jasmine.createSpyObj<AuthService>('AuthService', ['showInactivityPage', 'endSessionByInactivity']);
+    authService.endSessionByInactivity.and.resolveTo();
     authService.showInactivityPage.and.returnValue(true);
     lastActivity = Date.now();
 
@@ -58,7 +57,7 @@ describe('SessionService', () => {
     lastActivity = Date.now() - (TIMEOUT_MINUTES + 1) * 60 * 1000;
 
     expect(await service.check()).toBeTrue();
-    expect(coordinator.endByTimeout).toHaveBeenCalledTimes(1);
+    expect(authService.endSessionByInactivity).toHaveBeenCalledTimes(1);
     expect(authService.showInactivityPage).not.toHaveBeenCalled();
   });
 
@@ -66,7 +65,7 @@ describe('SessionService', () => {
     lastActivity = Date.now() - (TIMEOUT_MINUTES - 1) * 60 * 1000;
 
     expect(await service.check()).toBeFalse();
-    expect(coordinator.endByTimeout).not.toHaveBeenCalled();
+    expect(authService.endSessionByInactivity).not.toHaveBeenCalled();
   });
 
   it('should only cover the application of an inactive user with a persistent session', async () => {
@@ -75,7 +74,7 @@ describe('SessionService', () => {
 
     expect(await service.check()).toBeTrue();
     expect(authService.showInactivityPage).toHaveBeenCalledTimes(1);
-    expect(coordinator.endByTimeout).not.toHaveBeenCalled();
+    expect(authService.endSessionByInactivity).not.toHaveBeenCalled();
   });
 
   it('should leave an active user with a persistent session alone', async () => {
@@ -91,6 +90,6 @@ describe('SessionService', () => {
     lastActivity = Date.now() - 24 * 60 * 60 * 1000;
 
     expect(await service.check()).toBeFalse();
-    expect(coordinator.endByTimeout).not.toHaveBeenCalled();
+    expect(authService.endSessionByInactivity).not.toHaveBeenCalled();
   });
 });

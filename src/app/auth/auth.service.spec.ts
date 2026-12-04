@@ -40,6 +40,7 @@ const SESSION_KEYS = [
   'auth_login_attempts',
   'auth_return_path',
   'auth_session_type_pending',
+  'auth_inactivity_return',
 ];
 const TOKEN: SessionToken = {accessToken: 'access-token', expiresAt: Date.now() + 3600 * 1000, persistent: false};
 
@@ -72,6 +73,7 @@ describe('AuthService', () => {
         'logout',
         'isSignedIn',
         'getEndReason',
+        'endByTimeout',
       ],
       {state$: state$.asObservable(), connectionProblem$: new Subject<boolean>(), signedIn$: new Subject<boolean>()}
     );
@@ -443,6 +445,49 @@ describe('AuthService', () => {
       const transaction = JSON.parse(sessionStorage.getItem('auth_login_transaction'));
       await createService().handleLoginCallback({code: 'code-1', state: transaction.state});
       expect(service.isLoginRequired()).toBeFalse();
+    });
+
+    it('should end the session at the identity provider too when inactivity ends it, and return to the page', async () => {
+      coordinator.endByTimeout.and.callFake(() => {
+        coordinator.getEndReason.and.returnValue('timeout');
+        coordinator.isSignedIn.and.returnValue(false);
+        return Promise.resolve();
+      });
+
+      await service.endSessionByInactivity();
+
+      expect(redirects.length).toEqual(1);
+      expect(redirects[0]).toContain('https://login.example.com/v2/logout?');
+      expect(redirects[0]).toContain(encodeURIComponent(`${document.location.origin}/ui/logout`));
+
+      // back from the identity provider
+      router.navigate.calls.reset();
+      expect(createService().finishInactivityLogout()).toBeTrue();
+      expect(router.navigate).toHaveBeenCalledOnceWith(['/', 'session-expired'], {
+        queryParams: {redirectUrl: '/w/ORG/PRJ', reason: 'timeout'},
+        replaceUrl: true,
+      });
+      expect(service.finishInactivityLogout()).toBeFalse();
+    });
+
+    it('should not leave the application without a connection or when the session did not end', async () => {
+      coordinator.endByTimeout.and.callFake(() => {
+        coordinator.getEndReason.and.returnValue('timeout');
+        coordinator.isSignedIn.and.returnValue(false);
+        return Promise.resolve();
+      });
+      service.isOnline = () => false;
+      await service.endSessionByInactivity();
+
+      const other = createService();
+      coordinator.endByTimeout.and.callFake(() => {
+        coordinator.isSignedIn.and.returnValue(true);
+        return Promise.resolve();
+      });
+      await other.endSessionByInactivity();
+
+      expect(redirects).toEqual([]);
+      expect(service.finishInactivityLogout()).toBeFalse();
     });
 
     it('should cover the application of an inactive user who stays signed in', () => {

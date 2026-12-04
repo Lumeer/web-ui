@@ -27,7 +27,7 @@ const CHECK_INTERVAL = 3000; // millis
 
 /**
  * Hides the application from an inactive user. A session that is not persistent ("stay logged in" was not chosen)
- * ends as well: the engine revokes it, so continuing means logging in again. A persistent one stays, the page only
+ * ends as well, at the engine and at the identity provider, so continuing means logging in again. A persistent one stays, the page only
  * covers the data until the user continues.
  */
 @Injectable({
@@ -76,7 +76,7 @@ export class SessionService {
     }
 
     // the page shown afterwards follows from the change of the session state
-    await this.coordinator.endByTimeout();
+    await this.authService.endSessionByInactivity();
     return true;
   }
 }

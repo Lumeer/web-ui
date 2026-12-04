@@ -57,6 +57,8 @@ const SESSION_HANDLING_KEY = 'auth_session_handling';
 const SESSION_TYPE_PENDING_KEY = 'auth_session_type_pending';
 /** set when a session ended by inactivity: the next login has to ask for the credentials */
 const LOGIN_REQUIRED_KEY = 'auth_login_required';
+/** where the user was when inactivity ended the session, kept over the visit of the identity provider */
+const INACTIVITY_RETURN_KEY = 'auth_inactivity_return';
 const ERROR_DESCRIPTION_LENGTH = 200;
 /** logins started without the user within a minute; more of them means the browser goes in circles */
 const MAX_AUTOMATIC_LOGINS = 3;
@@ -477,6 +479,49 @@ export class AuthService {
 
     this.router.navigate(['/', 'session-expired'], {
       queryParams: reason ? {redirectUrl, reason} : {redirectUrl},
+    });
+    return true;
+  }
+
+  /**
+   * Ends the session of an inactive user: at the engine, and at the identity provider as well. Its own session
+   * would otherwise sign the user in again without asking, whatever this browser remembers.
+   */
+  public async endSessionByInactivity(): Promise<void> {
+    const returnPath = this.isPathOutsideApp(this.router.url) ? '/' : this.router.url;
+    await this.coordinator.endByTimeout();
+    if (this.coordinator.isSignedIn() || this.coordinator.getEndReason() !== 'timeout') {
+      return;
+    }
+
+    // without a connection the browser would end on its own error page; the next login then asks for the
+    // credentials (see isLoginRequired), which is all that can be done from here
+    if (this.isOnline() && safeSessionStorage()) {
+      safeSessionStorage().setItem(INACTIVITY_RETURN_KEY, returnPath);
+      this.redirect(this.getLogoutUrl());
+    }
+  }
+
+  // a seam for tests
+  public isOnline(): boolean {
+    return window.navigator.onLine !== false;
+  }
+
+  /**
+   * Shows the session expired page after the identity provider ended its session because of inactivity.
+   *
+   * @return false when the browser did not come from there.
+   */
+  public finishInactivityLogout(): boolean {
+    const returnPath = safeSessionStorage()?.getItem(INACTIVITY_RETURN_KEY);
+    if (!returnPath) {
+      return false;
+    }
+
+    safeSessionStorage().removeItem(INACTIVITY_RETURN_KEY);
+    this.router.navigate(['/', 'session-expired'], {
+      queryParams: {redirectUrl: this.isPathOutsideApp(returnPath) ? '/' : returnPath, reason: 'timeout'},
+      replaceUrl: true,
     });
     return true;
   }
