@@ -21,12 +21,11 @@ import {createSelector} from '@ngrx/store';
 import {
   ConstraintData,
   DocumentsAndLinksData,
-  filterDocumentsAndLinksByQuery,
-  filterDocumentsAndLinksDataByQuery,
   getViewColor,
   userCanReadDocument,
   userCanReadLinkInstance,
 } from '@lumeer/data-filters';
+import {filterDocumentsAndLinksByQuery, filterDocumentsAndLinksDataByQuery} from '@lumeer/data-filters-kmp';
 import {objectsByIdMap, uniqueValues} from '@lumeer/utils';
 
 import {containsSameElements} from '../../../shared/utils/array.utils';
