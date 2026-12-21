@@ -65,6 +65,7 @@
     "@fullcalendar/resource-timegrid": "^6.1.10",
     "@fullcalendar/timegrid": "^6.1.10",
     "@lumeer/data-filters": "^0.8.6",
+    "@lumeer/data-filters-kmp": "^1.0.0",
     "@lumeer/lumeer-gantt": "^1.2.10",
     "@lumeer/pivot": "^0.1.0",
     "@lumeer/utils": "^0.1.3",
